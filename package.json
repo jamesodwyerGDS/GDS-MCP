@@ -10,6 +10,8 @@
     "docs:validate": "node scripts/validate.js",
     "docs:validate-guidelines": "node scripts/validate-guidelines.js",
     "docs:explore": "node scripts/explore-figma-docs.js",
+    "docs:serve": "npx http-server -p 3000 -c-1 --cors",
+    "docs:serve-open": "npx http-server -p 3000 -c-1 --cors -o",
     "analyze": "node scripts/analyze-efficiency.js",
     "website:dev": "npm --prefix website run dev",
     "website:build": "npm --prefix website run build",

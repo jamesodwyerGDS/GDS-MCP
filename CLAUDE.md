@@ -14,10 +14,20 @@ GDS-MCP is an MCP-friendly documentation workflow for the Global Design System. 
 
 ## Quick Start
 
-Use the `/figma-doc` skill to generate documentation from a Figma URL:
+Use the CLI scripts to generate documentation:
 
-```
-/figma-doc https://figma.com/design/ABC123/File?node-id=1:234
+```bash
+# Generate docs for a Figma component
+/figma-to-markdown https://figma.com/design/ABC123/File?node-id=1:234
+
+# Or use the CLI directly
+npm run docs:generate -- --url="https://figma.com/design/ABC123/File?node-id=1:234"
+
+# Update Figma Make guidelines
+/figma-make-guidelines
+
+# Update project summary
+/project-summary
 ```
 
 ## Commands
@@ -51,6 +61,8 @@ npm run analyze
   figma-client.js         # Figma API/MCP wrapper
   markdown-transformer.js # Transforms Figma data -> markdown
   documentation-generator.js # Main orchestrator
+  query-engine.js         # GDS documentation query engine
+  query-formatter.js      # Query result formatter
 
 /scripts                  # CLI entry points (see scripts/README.md)
   generate.js             # Single component generation
@@ -65,6 +77,38 @@ npm run analyze
   /patterns               # Reusable patterns
   llms.txt                # AI context file for GitMCP
 
+/mcp-server               # Custom MCP server for GDS documentation
+  http-server.js          # HTTP server wrapper
+  index.js                # MCP server entry point
+  /tools                  # MCP tool implementations
+
+/figma-plugin             # Figma plugin for quick docs access (minimal MVP)
+  manifest.json           # Plugin configuration
+  code.js                 # Plugin backend logic (plain JS, no build)
+  ui.html                 # Minimal UI (single button)
+  README.md               # Installation and usage guide
+  test-cases.md           # Test documentation
+  .env.example            # Configuration template
+
+/figma-plugin-archive     # Previous complex plugin (archived 2026-01-22)
+  /src                    # TypeScript source code
+  /ui                     # Chat interface UI
+  /scripts                # Build scripts and search index generation
+
+/slack-bot                # Slack bot for GDS documentation queries
+  index.js                # Bot entry point
+  DEPLOYMENT.md           # Deployment guide
+  SETUP-GUIDE.md          # Configuration instructions
+
+/web-assistant            # Web-based GDS assistant
+  /api                    # Backend API
+  /frontend               # Frontend application
+  vercel.json             # Vercel deployment config
+
+/website                  # Documentation website
+  /src                    # Website source
+  vite.config.js          # Vite configuration
+
 CHANGELOG.md              # Design system changelog (MUST be updated with any changes)
 
 /templates
@@ -72,9 +116,11 @@ CHANGELOG.md              # Design system changelog (MUST be updated with any ch
 
 /.claude
   /skills
-    /figma-doc            # /figma-doc skill
-      SKILL.md
     /figma-make-guidelines # /figma-make-guidelines skill
+      SKILL.md
+    /figma-to-markdown    # /figma-to-markdown skill
+      SKILL.md
+    /gds-query            # /gds-query skill
       SKILL.md
     /project-summary      # /project-summary skill
       SKILL.md
@@ -85,10 +131,6 @@ CHANGELOG.md              # Design system changelog (MUST be updated with any ch
   Guidelines.md           # Tailwind config and design tokens for Figma Make
 
 PROJECT-SUMMARY.md        # High-level project summary for team sharing
-
-/.claude-plugin           # Plugin marketplace configuration
-  plugin.json
-  marketplace.json
 
 /.config                  # Project configuration
   /mcp                    # MCP server configurations (see .config/mcp/README.md)
@@ -160,25 +202,6 @@ Valid statuses: `draft`, `beta`, `stable`, `deprecated`
 
 ## Skills
 
-### /figma-doc
-
-Generate design system documentation (markdown only, no code) from a Figma component URL.
-
-**Usage:**
-```
-/figma-doc <figma-url>
-/figma-doc https://figma.com/design/ABC123/File?node-id=1:234
-```
-
-**What it does:**
-1. Extracts component data from Figma using MCP tools
-2. Parses design tokens, variants, and properties
-3. Generates a single markdown documentation file
-4. Saves to `docs/components/{category}/{component-name}.md`
-5. Updates `CHANGELOG.md` with the new/updated documentation entry
-
-**Output:** One markdown file only. No React, Vue, or any framework code is generated.
-
 ### /project-summary
 
 Update the PROJECT-SUMMARY.md with current features, learnings, and Claude tools used.
@@ -224,6 +247,74 @@ Generate or update the Figma Make guidelines file with complete Tailwind configu
 - Border radius and color specifications
 - Component styling patterns (buttons, inputs, cards)
 - Critical usage rules
+
+### /figma-to-markdown
+
+Generate markdown documentation from a Figma component URL.
+
+**Usage:**
+```
+/figma-to-markdown <figma-url>
+/figma-to-markdown https://figma.com/design/ABC123/File?node-id=1:234
+```
+
+**What it does:**
+1. Validates the Figma URL and extracts file key/node ID
+2. Runs `npm run docs:generate` with the provided URL
+3. Auto-categorizes output into `docs/components/{atoms|molecules|organisms}/`
+4. Updates `CHANGELOG.md` with the new documentation entry
+
+**Output:** Markdown file at `docs/components/{category}/{component-name}.md`
+
+**Includes:**
+- YAML frontmatter with metadata, tokens, accessibility info
+- Component overview, variants, states, properties
+- Tailwind configuration mappings
+- CSS custom properties
+- Usage guidelines (do's and don'ts)
+
+### /gds-query
+
+Query the GDS documentation for components and foundations including design tokens, use cases, and metadata.
+
+**Usage:**
+```
+/gds-query button
+/gds-query spacing --type=foundation
+/gds-query color --limit=3
+/gds-query --list
+/gds-query --list=components
+```
+
+**What it does:**
+1. Searches GDSM directory for matching components/foundations
+2. Parses YAML frontmatter to extract comprehensive metadata
+3. Returns design tokens (colours, spacing, typography, elevation)
+4. Displays use cases, related components, and accessibility info
+5. Provides file location and Figma references
+
+**Output:** Formatted markdown with component details, tokens, and usage guidelines.
+
+**Options:**
+- `--type=component` or `--type=foundation` - Filter by type
+- `--category=atoms|molecules|organisms` - Filter components by category
+- `--limit=N` - Max results to return (default: 5)
+- `--list` - List all available components and foundations
+
+**Examples:**
+```
+# Query a component
+/gds-query button
+
+# Query a foundation with design tokens
+/gds-query spacing --type=foundation
+
+# Filter by category
+/gds-query --category=atoms
+
+# List all available
+/gds-query --list
+```
 
 ## Changelog Maintenance
 

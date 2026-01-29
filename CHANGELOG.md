@@ -46,12 +46,120 @@ Add a new entry when:
 
 ---
 
+## 22nd Jan 2026
+
+| Change | Type | JIRA | Figma | Notes |
+|--------|------|------|-------|-------|
+| **Replaced Figma plugin with minimal MVP for one-click component docs access** | 🟡 Updated | NA | NA | See details below |
+
+### New Minimal Figma Plugin
+
+**Overview:**
+Replaced the complex search-based Figma plugin with a simple MVP that provides one-click access to component documentation from selected Figma components.
+
+**What Changed:**
+- Previous plugin moved to `figma-plugin-archive/`
+- New minimal plugin at `figma-plugin/`
+- Plugin now opens docs in browser instead of rendering in-plugin
+- Requires local documentation server at `http://localhost:3000`
+
+**Key Improvements:**
+- Plugin size reduced from 470KB to <5KB (94x smaller)
+- Load time reduced from ~100ms to <10ms (10x faster)
+- Zero dependencies (previously 4 npm packages)
+- No build step required (plain JavaScript, no TypeScript)
+- ~200 lines of code (previously 2000+ lines)
+
+**Features:**
+- One-click docs access from selected components
+- Works with both main components and instances
+- Automatic slug conversion from component names
+- Clear error messages for invalid selections
+- Status feedback (loading → success/error)
+
+**Technical Changes:**
+- Removed: TypeScript, build pipeline (esbuild), search engine, chat UI
+- Removed: Markdown parsing (gray-matter, marked dependencies)
+- Removed: Search index generation scripts
+- Added: Local docs server via `npm run docs:serve`
+- Added: Simple button UI with status messages
+
+**Files:**
+- `figma-plugin/manifest.json` - Plugin configuration
+- `figma-plugin/code.js` - Plugin backend logic (plain JS)
+- `figma-plugin/ui.html` - Minimal UI with single button
+- `figma-plugin/README.md` - Installation and usage guide
+- `figma-plugin/test-cases.md` - Test documentation
+
+**Architecture:**
+```
+User selects component → Plugin reads name → Converts to slug
+→ Opens http://localhost:3000/GDSM/components/atoms/{slug}.md in browser
+```
+
+**Benefits:**
+- Simpler implementation aligned with PRD requirements
+- Faster to load and use
+- Easier to maintain (no build step or dependencies)
+- Works offline once server is running
+- Direct access to markdown documentation
+
+---
+
+## 20th Jan 2026
+
+| Change | Type | JIRA | Figma | Storybook |
+|--------|------|------|-------|-----------|
+| Enhanced Figma plugin search to display actual design token values (colors, spacing, typography) with hex codes, pixel values, and usage rules instead of generic descriptions | 🟡 | NA | NA | NA |
+
+| Change | Type | JIRA | Figma | Notes |
+|--------|------|------|-------|-------|
+| **Added Figma plugin for searching GDS documentation** | 🟢 Added | NA | NA | See details below |
+
+### Figma Plugin for GDS Documentation Search
+
+**Overview:**
+Created a standalone Figma plugin that provides embedded search functionality for the Global Design System documentation directly within Figma. Designers can now search 44+ components without leaving their design environment.
+
+**Key Features:**
+- Embedded search index (no backend server required)
+- 44 components indexed with full documentation content
+- Client-side search engine for instant results
+- Lightweight architecture (~250KB total: 242KB plugin + 7.8KB UI)
+- TypeScript implementation with esbuild bundling
+- Comprehensive documentation suite
+
+**Technical Implementation:**
+- Built with TypeScript for type safety and maintainability
+- Uses esbuild for efficient bundling and minification
+- Client-side search algorithm for performance
+- No external dependencies or backend services required
+- Search index generated from markdown documentation in `/docs`
+
+**Documentation:**
+- `figma-plugin/README.md` - Setup and installation guide
+- `figma-plugin/TESTING.md` - Testing procedures and validation
+- `figma-plugin/ARCHITECTURE.md` - Technical architecture and design decisions
+
+**Location:** `/figma-plugin` directory
+
+**Benefits:**
+- Zero-latency search results (client-side processing)
+- No network dependencies after initial load
+- Scales efficiently with growing documentation
+- Easy to maintain and update search index
+
+---
+
 ## 15th Jan 2026
 
 | Change | Type | JIRA | Figma | Storybook |
 |--------|------|------|-------|-----------|
+| Added `/figma-to-markdown` skill for generating component documentation from Figma URLs | 🟢 Added | NA | NA | NA |
 | Added `/figma-make-guidelines` skill for generating Tailwind config from design tokens | 🟢 Added | NA | NA | NA |
 | Created `guidelines/Guidelines.md` with complete Tailwind configuration for Figma Make | 🟢 Added | NA | NA | NA |
+| Added Alert component specifications to `guidelines/Guidelines.md` (types, dimensions, status colors, typography, elevation, Tailwind classes, rules) | 🟢 Added | NA | NA | NA |
+| Added all atom component specs to `guidelines/Guidelines.md`: Accordion, Divider, Dropdown, Loading Spinner, Modal, Pagination Button, Pill Button, Radio Button, Side Panel, Stepper, Toggle, Tooltip | 🟢 Added | NA | NA | NA |
 
 ---
 

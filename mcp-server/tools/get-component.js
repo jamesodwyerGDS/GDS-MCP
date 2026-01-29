@@ -10,8 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIGMA_DIR = path.join(__dirname, '../../docs/figma-extract');
-const COMPONENTS_DIR = path.join(FIGMA_DIR, 'components');
+const COMPONENTS_DIR = path.join(__dirname, '../../GDSM/components');
 
 /**
  * Get component documentation
@@ -249,78 +248,53 @@ function scoreMatch(baseName, query) {
  * Find component file with priority for detailed extracts
  */
 async function findComponentFile(normalizedName) {
-  // First, check the components directory (detailed extracts)
-  try {
-    const componentFiles = await fs.readdir(COMPONENTS_DIR);
-    const jsonFiles = componentFiles.filter(f => f.endsWith('.json'));
+  // Search in atoms, molecules, organisms subdirectories
+  const categories = ['atoms', 'molecules', 'organisms'];
+  const matches = [];
 
-    // Collect all matches with scoring
-    const matches = [];
-    for (const jsonFile of jsonFiles) {
-      const baseName = jsonFile.replace('.json', '');
-      const score = scoreMatch(baseName, normalizedName);
-      if (score > 0) {
-        matches.push({
-          file: jsonFile,
-          baseName,
-          score
-        });
+  for (const category of categories) {
+    const categoryDir = path.join(COMPONENTS_DIR, category);
+
+    try {
+      const files = await fs.readdir(categoryDir);
+      const mdFiles = files.filter(f => f.endsWith('.md'));
+
+      for (const mdFile of mdFiles) {
+        const baseName = mdFile.replace('.md', '');
+        const score = scoreMatch(baseName, normalizedName);
+        if (score > 0) {
+          matches.push({
+            file: mdFile,
+            baseName,
+            score,
+            category,
+            fullPath: path.join(categoryDir, mdFile)
+          });
+        }
       }
+    } catch {
+      // Category directory may not exist, skip
+      continue;
     }
-
-    // Sort by score (higher is better), then by name length (shorter is better)
-    matches.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      return a.baseName.length - b.baseName.length;
-    });
-
-    // Return best match if found
-    if (matches.length > 0) {
-      const best = matches[0];
-      return {
-        jsonPath: path.join(COMPONENTS_DIR, best.file),
-        mdPath: path.join(COMPONENTS_DIR, `${best.baseName}.md`),
-        isDetailedExtract: true
-      };
-    }
-  } catch {
-    // Components directory may not exist
   }
 
-  // Fall back to main figma-extract directory
-  try {
-    const files = await fs.readdir(FIGMA_DIR);
-    const mdFiles = files.filter(f => f.endsWith('.md'));
+  // Sort by score (higher is better), then by name length (shorter is better)
+  matches.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.baseName.length - b.baseName.length;
+  });
 
-    const searchTerms = [
-      normalizedName,
-      normalizedName.replace(/-/g, ' '),
-      normalizedName.replace(/-/g, ''),
-    ];
-
-    for (const term of searchTerms) {
-      const match = mdFiles.find(f => {
-        const cleanName = f.replace('.md', '')
-          .replace(/^---+/, '')
-          .replace(/-+$/, '')
-          .toLowerCase();
-        return cleanName.includes(term.toLowerCase());
-      });
-
-      if (match) {
-        const baseName = match.replace('.md', '');
-        return {
-          mdPath: path.join(FIGMA_DIR, match),
-          jsonPath: path.join(FIGMA_DIR, `${baseName}.json`),
-          isDetailedExtract: false
-        };
-      }
-    }
-
-    return null;
-  } catch {
-    return null;
+  // Return best match if found
+  if (matches.length > 0) {
+    const best = matches[0];
+    return {
+      mdPath: best.fullPath,
+      isDetailedExtract: false
+    };
   }
+
+  // No matches found
+  return null;
 }
 
 /**
@@ -328,37 +302,26 @@ async function findComponentFile(normalizedName) {
  */
 async function listAvailableComponents() {
   const components = new Set();
+  const categories = ['atoms', 'molecules', 'organisms'];
 
-  // List from components directory first
-  try {
-    const componentFiles = await fs.readdir(COMPONENTS_DIR);
-    componentFiles
-      .filter(f => f.endsWith('.json'))
-      .forEach(f => {
-        const name = f.replace('.json', '').replace(/-/g, ' ');
-        components.add(name);
-      });
-  } catch {
-    // Components directory may not exist
-  }
+  // List from all category directories
+  for (const category of categories) {
+    const categoryDir = path.join(COMPONENTS_DIR, category);
 
-  // Also list from main directory
-  try {
-    const files = await fs.readdir(FIGMA_DIR);
-    files
-      .filter(f => f.endsWith('.md') && f.includes('---'))
-      .forEach(f => {
-        const name = f.replace('.md', '')
-          .replace(/^---+/, '')
-          .replace(/-+$/, '')
-          .replace(/-/g, ' ')
-          .trim();
-        if (name.length > 0 && !name.startsWith('_')) {
-          components.add(name);
-        }
-      });
-  } catch {
-    // Directory may not exist
+    try {
+      const files = await fs.readdir(categoryDir);
+      files
+        .filter(f => f.endsWith('.md'))
+        .forEach(f => {
+          const name = f.replace('.md', '').replace(/-/g, ' ');
+          if (!name.includes('deprecated')) {
+            components.add(`${name} (${category})`);
+          }
+        });
+    } catch {
+      // Category directory may not exist, skip
+      continue;
+    }
   }
 
   const sorted = Array.from(components).sort().slice(0, 30);

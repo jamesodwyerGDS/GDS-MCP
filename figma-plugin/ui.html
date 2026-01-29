@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>GDS Component Docs</title>
+  <style>
+    /* =================================================================== */
+    /* GDS Component Docs - UI Styles                                     */
+    /* =================================================================== */
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                   Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      padding: 20px;
+      background: #ffffff;
+      color: #333333;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    .button-primary {
+      background: #0066CC;
+      color: #ffffff;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      width: 100%;
+    }
+
+    .button-primary:hover {
+      background: #0052A3;
+    }
+
+    .button-primary:active {
+      background: #003D7A;
+    }
+
+    .status {
+      min-height: 40px;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status.visible {
+      display: block;
+    }
+
+    .status.error {
+      background: #FFEBEE;
+      color: #C62828;
+      border: 1px solid #EF9A9A;
+    }
+
+    .status.success {
+      background: #E8F5E9;
+      color: #2E7D32;
+      border: 1px solid #A5D6A7;
+    }
+
+    .status.loading {
+      background: #E3F2FD;
+      color: #1565C0;
+      border: 1px solid #90CAF9;
+    }
+
+    .status-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .status-detail {
+      font-size: 11px;
+      opacity: 0.9;
+      font-family: 'Monaco', 'Courier New', monospace;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: none;
+      border-bottom: 2px solid #E0E0E0;
+    }
+
+    .tabs.visible {
+      display: flex;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666666;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab:hover {
+      color: #0066CC;
+    }
+
+    .tab.active {
+      color: #0066CC;
+      border-bottom-color: #0066CC;
+    }
+
+    /* Properties display */
+    .properties {
+      display: none;
+      padding: 16px;
+      background: #F5F5F5;
+      border-radius: 6px;
+      border: 1px solid #E0E0E0;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .properties.visible {
+      display: block;
+    }
+
+    .properties-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+
+    .property-section {
+      margin-bottom: 12px;
+    }
+
+    .property-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .property-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .property-value {
+      font-size: 12px;
+      color: #1a1a1a;
+      font-family: 'Monaco', 'Courier New', monospace;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #E0E0E0;
+    }
+
+    .property-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .property-item {
+      font-size: 12px;
+      color: #1a1a1a;
+      font-family: 'Monaco', 'Courier New', monospace;
+      background: #ffffff;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #E0E0E0;
+    }
+
+    .property-item strong {
+      color: #0066CC;
+      font-weight: 600;
+    }
+
+    .property-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .color-swatch {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid #E0E0E0;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .empty-value {
+      font-size: 12px;
+      color: #999999;
+      font-style: italic;
+    }
+
+    /* Documentation display */
+    .documentation {
+      display: none;
+      padding: 16px;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #E0E0E0;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .documentation.visible {
+      display: block;
+    }
+
+    /* Markdown styles */
+    .markdown-content h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+      margin-top: 20px;
+      border-bottom: 2px solid #E0E0E0;
+      padding-bottom: 8px;
+    }
+
+    .markdown-content h1:first-child {
+      margin-top: 0;
+    }
+
+    .markdown-content h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 10px;
+      margin-top: 16px;
+    }
+
+    .markdown-content h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+      margin-top: 12px;
+    }
+
+    .markdown-content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .markdown-content p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #333333;
+      margin-bottom: 12px;
+    }
+
+    .markdown-content ul,
+    .markdown-content ol {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #333333;
+      margin-bottom: 12px;
+      padding-left: 24px;
+    }
+
+    .markdown-content li {
+      margin-bottom: 8px;
+    }
+
+    .markdown-content li:last-child {
+      margin-bottom: 0;
+    }
+
+    .markdown-content ul {
+      list-style-type: disc;
+    }
+
+    .markdown-content ol {
+      list-style-type: decimal;
+    }
+
+    .markdown-content code {
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      background: #F5F5F5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid #E0E0E0;
+    }
+
+    .markdown-content pre {
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      background: #F5F5F5;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #E0E0E0;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+
+    .markdown-content pre code {
+      background: transparent;
+      padding: 0;
+      border: none;
+    }
+
+    .markdown-content blockquote {
+      border-left: 4px solid #0066CC;
+      padding: 12px 16px;
+      margin: 16px 0;
+      background: #F5F9FF;
+      color: #555555;
+      font-style: italic;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .markdown-content blockquote p {
+      margin-bottom: 0;
+    }
+
+    .markdown-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .markdown-content table th {
+      background: #F5F5F5;
+      padding: 10px;
+      text-align: left;
+      font-weight: 600;
+      border: 1px solid #E0E0E0;
+      color: #1a1a1a;
+    }
+
+    .markdown-content table td {
+      padding: 10px;
+      border: 1px solid #E0E0E0;
+      line-height: 1.5;
+      vertical-align: top;
+    }
+
+    .markdown-content table tr:nth-child(even) {
+      background: #FAFAFA;
+    }
+
+    .markdown-content table code {
+      white-space: nowrap;
+    }
+
+    .markdown-content strong {
+      font-weight: 600;
+    }
+
+    .markdown-content em {
+      font-style: italic;
+    }
+
+    .markdown-content hr {
+      border: none;
+      border-top: 2px solid #E0E0E0;
+      margin: 20px 0;
+    }
+
+    .markdown-content a {
+      color: #0066CC;
+      text-decoration: none;
+    }
+
+    .markdown-content a:hover {
+      text-decoration: underline;
+    }
+
+    /* Figma embeds */
+    .figma-embed-container {
+      margin: 20px 0;
+      border: 1px solid #E0E0E0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #FAFAFA;
+    }
+
+    .figma-embed {
+      width: 100%;
+      height: 450px;
+      border: none;
+      display: block;
+    }
+
+    .figma-embed-caption {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #666666;
+      background: #F5F5F5;
+      border-top: 1px solid #E0E0E0;
+      text-align: center;
+    }
+
+    /* Regular images */
+    .doc-image {
+      max-width: 100%;
+      height: auto;
+      margin: 16px 0;
+      border-radius: 6px;
+      border: 1px solid #E0E0E0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>GDS Component Docs</h1>
+      <p>Select a component and open its documentation</p>
+    </div>
+
+    <!-- Primary Action Button -->
+    <button id="openDocsBtn" class="button-primary">
+      Open Component Docs
+    </button>
+
+    <!-- Status Messages -->
+    <div id="status" class="status">
+      <div class="status-title" id="statusTitle"></div>
+      <div class="status-detail" id="statusDetail"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div id="tabs" class="tabs">
+      <button class="tab active" data-tab="properties">Properties</button>
+      <button class="tab" data-tab="documentation">Documentation</button>
+    </div>
+
+    <!-- Component Properties -->
+    <div id="properties" class="properties">
+      <div id="propertiesContent"></div>
+    </div>
+
+    <!-- Documentation -->
+    <div id="documentation" class="documentation">
+      <div id="documentationContent" class="markdown-content"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ================================================================= */
+    /* GDS Component Docs - UI JavaScript                               */
+    /* ================================================================= */
+
+    const btn = document.getElementById('openDocsBtn');
+    const status = document.getElementById('status');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusDetail = document.getElementById('statusDetail');
+    const tabs = document.getElementById('tabs');
+    const properties = document.getElementById('properties');
+    const propertiesContent = document.getElementById('propertiesContent');
+    const documentation = document.getElementById('documentation');
+    const documentationContent = document.getElementById('documentationContent');
+
+    let currentTab = 'properties';
+
+    // ================================================================
+    // Tab Switching
+    // ================================================================
+
+    tabs.addEventListener('click', (e) => {
+      if (e.target.classList.contains('tab')) {
+        const tabName = e.target.dataset.tab;
+        switchTab(tabName);
+      }
+    });
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+
+      // Update tab buttons
+      document.querySelectorAll('.tab').forEach(tab => {
+        if (tab.dataset.tab === tabName) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+
+      // Update content visibility
+      if (tabName === 'properties') {
+        properties.classList.add('visible');
+        documentation.classList.remove('visible');
+      } else if (tabName === 'documentation') {
+        properties.classList.remove('visible');
+        documentation.classList.add('visible');
+      }
+    }
+
+    // ================================================================
+    // Show Status Message
+    // ================================================================
+
+    function showStatus(type, title, detail = '') {
+      status.className = `status ${type} visible`;
+      statusTitle.textContent = title;
+      statusDetail.textContent = detail;
+    }
+
+    function hideStatus() {
+      status.className = 'status';
+    }
+
+    // ================================================================
+    // Show Properties
+    // ================================================================
+
+    function showProperties(componentName, props) {
+      let html = '';
+
+      html += `<div class="properties-title">${componentName} Properties</div>`;
+
+      // Dimensions
+      if (props.dimensions) {
+        html += `
+          <div class="property-section">
+            <div class="property-label">Dimensions</div>
+            <div class="property-value">${props.dimensions.width}px × ${props.dimensions.height}px</div>
+          </div>
+        `;
+      }
+
+      // Fills (Background)
+      if (props.fills && props.fills.length > 0) {
+        html += `
+          <div class="property-section">
+            <div class="property-label">Background</div>
+            <div class="property-list">
+        `;
+        props.fills.forEach(fill => {
+          const displayValue = fill.token
+            ? `<strong>${fill.token}</strong> <span style="color: #999; font-size: 11px;">(${fill.name})</span>`
+            : fill.value;
+          html += `<div class="property-item"><span class="color-swatch" style="background: ${fill.value}"></span>${displayValue}</div>`;
+        });
+        html += `</div></div>`;
+      }
+
+      // Strokes (Borders)
+      if (props.strokes && props.strokes.length > 0) {
+        html += `
+          <div class="property-section">
+            <div class="property-label">Border</div>
+            <div class="property-list">
+        `;
+        props.strokes.forEach(stroke => {
+          const colorDisplay = stroke.colorToken
+            ? `<strong>${stroke.colorToken}</strong> <span style="color: #999; font-size: 11px;">(${stroke.colorName})</span>`
+            : stroke.color;
+          html += `<div class="property-item"><span class="color-swatch" style="background: ${stroke.color}"></span>${stroke.weight} ${colorDisplay}</div>`;
+        });
+        html += `</div></div>`;
+      }
+
+      // Corner Radius
+      if (props.cornerRadius) {
+        const displayValue = props.cornerRadius.token
+          ? `<strong>${props.cornerRadius.token}</strong> <span style="color: #999; font-size: 11px;">(${props.cornerRadius.value})</span>`
+          : props.cornerRadius.value;
+        html += `
+          <div class="property-section">
+            <div class="property-label">Border Radius</div>
+            <div class="property-value">${displayValue}</div>
+          </div>
+        `;
+      }
+
+      // Spacing
+      if (props.spacing && Object.keys(props.spacing).length > 0) {
+        html += `
+          <div class="property-section">
+            <div class="property-label">Spacing</div>
+            <div class="property-grid">
+        `;
+        for (const [key, spacingData] of Object.entries(props.spacing)) {
+          const label = key.replace(/([A-Z])/g, ' $1').toLowerCase();
+          const displayValue = spacingData.token
+            ? `<strong>${spacingData.token}</strong><br><span style="color: #999; font-size: 10px;">${spacingData.value}</span>`
+            : spacingData.value || spacingData; // Fallback for old format
+          html += `
+            <div class="property-item">
+              <div style="font-size: 10px; color: #999; margin-bottom: 2px;">${label}</div>
+              <div>${displayValue}</div>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+      }
+
+      // Effects (Shadows)
+      if (props.effects && props.effects.length > 0) {
+        html += `
+          <div class="property-section">
+            <div class="property-label">Effects</div>
+            <div class="property-list">
+        `;
+        props.effects.forEach(effect => {
+          html += `<div class="property-item">${effect}</div>`;
+        });
+        html += `</div></div>`;
+      }
+
+      // If no properties found
+      if (!html.includes('property-section')) {
+        html += '<div class="empty-value">No extractable properties found</div>';
+      }
+
+      propertiesContent.innerHTML = html;
+    }
+
+    // ================================================================
+    // Simple Markdown to HTML Converter
+    // ================================================================
+
+    function markdownToHtml(markdown) {
+      let html = markdown;
+
+      // Remove YAML frontmatter
+      html = html.replace(/^---[\s\S]*?---\n/m, '');
+
+      // Escape HTML (but preserve < and > for now, we'll handle them later)
+      const escapeHtml = (text) => {
+        return text.replace(/&/g, '&amp;');
+      };
+
+      html = escapeHtml(html);
+
+      // Figma embeds - convert Figma URLs to embedded iframes with interactive support
+      // Format: ![Figma](https://figma.com/file/...)
+      // Or: [Figma embed](https://figma.com/file/...)
+      html = html.replace(/!\[([^\]]*)\]\((https:\/\/(?:www\.)?figma\.com\/[^\)]+)\)/g, (match, alt, url) => {
+        // Check if it's a Figma design file URL
+        if (url.includes('figma.com/design/') || url.includes('figma.com/file/') || url.includes('figma.com/proto/')) {
+          // Enable interactive prototype mode with proper parameters
+          const embedUrl = `https://www.figma.com/embed?embed_host=gds-plugin&url=${encodeURIComponent(url)}&chrome=DOCUMENTATION&hide-ui=1`;
+          return `<div class="figma-embed-container">
+            <iframe src="${embedUrl}" class="figma-embed" allowfullscreen allow="clipboard-read; clipboard-write"></iframe>
+            <div class="figma-embed-caption">${alt || 'Figma Component'}</div>
+          </div>`;
+        }
+        // Otherwise treat as regular image
+        return `<img src="${url}" alt="${alt}" class="doc-image">`;
+      });
+
+      // Regular images (non-Figma)
+      html = html.replace(/!\[([^\]]*)\]\((?!https:\/\/(?:www\.)?figma\.com)([^\)]+)\)/g, '<img src="$2" alt="$1" class="doc-image">');
+
+      // Code blocks (must come before inline code)
+      html = html.replace(/```([a-z]*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+
+      // Inline code
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+      // Tables - handle markdown tables
+      html = html.replace(/\n\|(.+)\|\n\|[-:\s|]+\|\n((?:\|.+\|\n?)+)/g, (match, header, body) => {
+        const headers = header.split('|').filter(h => h.trim()).map(h => `<th>${h.trim()}</th>`).join('');
+        const rows = body.trim().split('\n').map(row => {
+          const cells = row.split('|').filter(c => c.trim()).map(c => `<td>${c.trim()}</td>`).join('');
+          return `<tr>${cells}</tr>`;
+        }).join('');
+        return `<table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+      });
+
+      // Headers
+      html = html.replace(/^#### (.*$)/gm, '<h4>$1</h4>');
+      html = html.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+      html = html.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+      html = html.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+
+      // Bold
+      html = html.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+
+      // Italic
+      html = html.replace(/\*([^\*]+)\*/g, '<em>$1</em>');
+
+      // Links
+      html = html.replace(/\[([^\]]+)\]\(([^\)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+      // Blockquotes
+      html = html.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+
+      // Horizontal rule
+      html = html.replace(/^---$/gm, '<hr>');
+
+      // Unordered lists
+      const listLines = [];
+      const lines = html.split('\n');
+      let inList = false;
+      let listBuffer = [];
+
+      lines.forEach(line => {
+        if (line.match(/^[\-\*] /)) {
+          if (!inList) {
+            inList = true;
+          }
+          listBuffer.push('<li>' + line.replace(/^[\-\*] /, '') + '</li>');
+        } else {
+          if (inList) {
+            listLines.push('<ul>' + listBuffer.join('') + '</ul>');
+            listBuffer = [];
+            inList = false;
+          }
+          listLines.push(line);
+        }
+      });
+
+      if (inList && listBuffer.length > 0) {
+        listLines.push('<ul>' + listBuffer.join('') + '</ul>');
+      }
+
+      html = listLines.join('\n');
+
+      // Ordered lists
+      listLines.length = 0;
+      const lines2 = html.split('\n');
+      inList = false;
+      listBuffer = [];
+
+      lines2.forEach(line => {
+        if (line.match(/^\d+\. /)) {
+          if (!inList) {
+            inList = true;
+          }
+          listBuffer.push('<li>' + line.replace(/^\d+\. /, '') + '</li>');
+        } else {
+          if (inList) {
+            listLines.push('<ol>' + listBuffer.join('') + '</ol>');
+            listBuffer = [];
+            inList = false;
+          }
+          listLines.push(line);
+        }
+      });
+
+      if (inList && listBuffer.length > 0) {
+        listLines.push('<ol>' + listBuffer.join('') + '</ol>');
+      }
+
+      html = listLines.join('\n');
+
+      // Paragraphs (lines separated by blank lines)
+      html = html.split('\n\n').map(block => {
+        const trimmed = block.trim();
+        if (!trimmed) return '';
+        if (trimmed.match(/^<(h[1-4]|ul|ol|pre|hr|table|blockquote)/)) {
+          return trimmed;
+        }
+        // Don't wrap single lines that are already wrapped
+        if (trimmed.match(/^<[^>]+>.*<\/[^>]+>$/)) {
+          return trimmed;
+        }
+        return '<p>' + trimmed.replace(/\n/g, '<br>') + '</p>';
+      }).filter(b => b).join('\n\n');
+
+      return html;
+    }
+
+    // ================================================================
+    // Show Documentation
+    // ================================================================
+
+    function showDocumentation(markdown) {
+      const html = markdownToHtml(markdown);
+      documentationContent.innerHTML = html;
+    }
+
+    // ================================================================
+    // Button Click Handler
+    // ================================================================
+
+    btn.onclick = () => {
+      console.log('[GDS UI] Open docs button clicked');
+      showStatus('loading', 'Opening documentation...', 'Fetching content...');
+      tabs.classList.remove('visible');
+      properties.classList.remove('visible');
+      documentation.classList.remove('visible');
+
+      parent.postMessage({
+        pluginMessage: { type: 'open-docs' }
+      }, '*');
+    };
+
+    // ================================================================
+    // Message Receiver from Plugin Backend
+    // ================================================================
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      console.log('[GDS UI] Received message:', msg);
+
+      if (msg.type === 'error') {
+        console.error('[GDS UI] Error:', msg.error);
+        showStatus('error', msg.error, msg.message);
+        tabs.classList.remove('visible');
+        properties.classList.remove('visible');
+        documentation.classList.remove('visible');
+      }
+      else if (msg.type === 'success') {
+        console.log('[GDS UI] Success:', msg);
+        showStatus(
+          'success',
+          `Opened: ${msg.componentName}`,
+          `Slug: ${msg.slug}`
+        );
+
+        // Show tabs and properties
+        tabs.classList.add('visible');
+
+        // Show properties if available
+        if (msg.properties) {
+          showProperties(msg.componentName, msg.properties);
+        }
+
+        // Show documentation if available
+        if (msg.documentation) {
+          showDocumentation(msg.documentation);
+        } else if (msg.documentationError) {
+          documentationContent.innerHTML = `<p class="empty-value">Failed to load documentation: ${msg.documentationError}</p>`;
+        }
+
+        // Show the current tab
+        switchTab(currentTab);
+      }
+    };
+  </script>
+</body>
+</html>

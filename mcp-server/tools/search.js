@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIGMA_DIR = path.join(__dirname, '../../docs/figma-extract');
+const DOCS_DIR = path.join(__dirname, '../../GDSM/components');
 
 // Search aliases for common queries
 const SEARCH_ALIASES = {
@@ -97,19 +97,19 @@ function expandQuery(query) {
 async function searchComponents(searchTerms, audience) {
   const results = [];
 
-  // Search Figma-extracted docs only
-  const searchDirs = [
-    { dir: FIGMA_DIR, type: 'figma', pathPrefix: 'docs/figma-extract' }
-  ];
+  // Search all component directories (atoms, molecules, organisms)
+  const categories = ['atoms', 'molecules', 'organisms'];
 
-  for (const { dir, type, pathPrefix } of searchDirs) {
+  for (const category of categories) {
+    const categoryDir = path.join(DOCS_DIR, category);
+
     try {
-      const files = await fs.readdir(dir);
+      const files = await fs.readdir(categoryDir);
 
       for (const file of files) {
         if (!file.endsWith('.md')) continue;
 
-        const filePath = path.join(dir, file);
+        const filePath = path.join(categoryDir, file);
         const content = await fs.readFile(filePath, 'utf-8');
 
         // Handle files with or without frontmatter
@@ -138,8 +138,8 @@ async function searchComponents(searchTerms, audience) {
         if (score > 0.1) {
           results.push({
             title: name || file.replace('.md', ''),
-            type: type,
-            path: `${pathPrefix}/${file}`,
+            type: category,
+            path: `GDSM/components/${category}/${file}`,
             score,
             snippet: extractSnippet(parsed.content, searchTerms, audience)
           });

@@ -122,6 +122,82 @@ Generated documentation includes:
 
 ## For Designers
 
+### Local Querying with Claude Desktop (Simplest Setup)
+
+**Best for:** Individual designers who want to query GDS docs through Claude
+
+**Prerequisites:**
+- Claude Desktop app ([download here](https://claude.ai/download))
+- Node.js installed ([download here](https://nodejs.org/))
+
+**Setup (5 minutes):**
+
+1. **Extract the ZIP file**
+
+   Extract the GDS-MCP ZIP file you received to a location on your computer (e.g., your Documents or Desktop folder).
+
+2. **Install dependencies**
+
+   Open Terminal (Mac/Linux) or Command Prompt (Windows), navigate to the extracted folder, and run:
+   ```bash
+   cd /path/to/GDS-MCP
+   npm install
+   ```
+
+3. **Configure Claude Desktop**
+
+   **Mac:**
+   - Open Claude Desktop
+   - Go to: Claude → Settings → Developer → Edit Config
+
+   **Windows:**
+   - Open Claude Desktop
+   - Go to: File → Settings → Developer → Edit Config
+
+   Add this configuration (replace `/path/to/GDS-MCP` with your actual path):
+
+   ```json
+   {
+     "mcpServers": {
+       "gds-docs": {
+         "command": "node",
+         "args": ["/path/to/GDS-MCP/mcp-server/index.js"],
+         "cwd": "/path/to/GDS-MCP"
+       }
+     }
+   }
+   ```
+
+   **Example paths:**
+   - Mac: `/Users/yourname/Documents/GDS-MCP`
+   - Windows: `C:\\Users\\yourname\\Documents\\GDS-MCP`
+
+   **Finding your path:**
+   - Mac/Linux: Open Terminal in the GDS-MCP folder and run `pwd`
+   - Windows: Open the GDS-MCP folder, click the address bar, copy the path
+
+4. **Restart Claude Desktop**
+
+**How to Use:**
+
+Once configured, you can ask Claude questions about GDS components:
+
+- "Show me the button component documentation"
+- "What spacing tokens are available?"
+- "How do I use the alert component?"
+- "What colors are in the design system?"
+- "Show me all atom components"
+
+Claude will read directly from your local documentation files and provide answers with design tokens, usage guidelines, and Tailwind mappings.
+
+**Troubleshooting:**
+- **Components not showing up?** Double-check the paths in your config are correct (use absolute paths, not relative)
+- **Config not working?** Make sure you restarted Claude Desktop after saving the config
+- **"Command not found" error?** Verify Node.js is installed by running `node --version` in Terminal/Command Prompt
+- **Still having issues?** See `.config/mcp/README.md` in the folder for detailed troubleshooting
+
+---
+
 ### Web Assistant (Recommended for Teams)
 
 **Best for:** 80+ designers, public access, no installation

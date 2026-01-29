@@ -1,114 +1,106 @@
 /**
  * Get Design Token Tool
  *
- * Retrieves GDS design token values from Figma-extracted styles.
+ * Retrieves GDS design token values from foundation documentation.
  */
 
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import matter from 'gray-matter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STYLES_FILE = path.join(__dirname, '../../docs/figma-extract/styles.md');
+const FOUNDATIONS_DIR = path.join(__dirname, '../../GDSM/foundations');
 
 /**
- * Parse tokens from styles.md
+ * Parse tokens from foundation files
  */
 async function loadTokens() {
   try {
-    const content = await fs.readFile(STYLES_FILE, 'utf-8');
-
     const tokens = {
       colors: {},
-      typography: {},
-      effects: {}
+      spacing: {},
+      typography: {}
     };
 
-    // Parse FILL section for colors
-    const fillSection = content.match(/## FILL[\s\S]*?(?=\n## |$)/);
-    if (fillSection) {
-      const rows = fillSection[0].matchAll(/\| \*\*([^*]+)\*\* \| ([^|]+) \|/g);
-      for (const row of rows) {
-        const fullName = row[1].trim();
-        const description = row[2].trim();
+    // Load color tokens from color.md
+    const colorFile = path.join(FOUNDATIONS_DIR, 'color.md');
+    const colorContent = await fs.readFile(colorFile, 'utf-8');
+    const colorParsed = matter(colorContent);
 
-        // Extract token name and hex
-        const parts = fullName.split('/');
-        const category = parts[0];
-        const name = parts[1] || parts[0];
+    if (colorParsed.data.tokens?.colours) {
+      const colours = colorParsed.data.tokens.colours;
 
-        // Extract hex from description
-        const hexMatch = description.match(/#[A-Fa-f0-9]{6}/);
-        const hex = hexMatch ? hexMatch[0] : null;
-
-        // Clean description (remove hex from start)
-        const usage = description.replace(/#[A-Fa-f0-9]{6}\s*/, '').trim();
-
-        tokens.colors[name.toLowerCase().replace(/\s+/g, '-')] = {
-          name,
-          category,
-          hex,
-          usage: usage || '-'
-        };
+      // Parse all color categories (primary, secondary, tertiary, etc.)
+      for (const [category, colorList] of Object.entries(colours)) {
+        if (Array.isArray(colorList)) {
+          for (const colorObj of colorList) {
+            if (typeof colorObj === 'object') {
+              for (const [name, value] of Object.entries(colorObj)) {
+                tokens.colors[name.toLowerCase()] = {
+                  name,
+                  value,
+                  category,
+                  type: 'color'
+                };
+              }
+            }
+          }
+        }
       }
     }
 
-    // Parse TEXT section for typography
-    const textSection = content.match(/## TEXT[\s\S]*?(?=\n## |$)/);
-    if (textSection) {
-      const rows = textSection[0].matchAll(/\| \*\*([^*]+)\*\* \| ([^|]+) \|/g);
-      for (const row of rows) {
-        const fullName = row[1].trim();
-        const description = row[2].trim();
+    // Load spacing tokens from spacing.md
+    try {
+      const spacingFile = path.join(FOUNDATIONS_DIR, 'spacing.md');
+      const spacingContent = await fs.readFile(spacingFile, 'utf-8');
+      const spacingParsed = matter(spacingContent);
 
-        // Extract size from name if present
-        const sizeMatch = fullName.match(/(\d+)px/);
-        const size = sizeMatch ? sizeMatch[1] + 'px' : null;
+      if (spacingParsed.data.tokens?.spacing?.scale) {
+        const scale = spacingParsed.data.tokens.spacing.scale;
 
-        // Extract style name
-        const parts = fullName.split('/');
-        const platform = parts[0];
-        const styleName = parts[1] || parts[0];
-
-        // Extract base name (e.g., "Mauna" from "Desktop/Mauna")
-        const baseNameMatch = styleName.match(/([A-Z][a-z]+)/);
-        const baseName = baseNameMatch ? baseNameMatch[1] : styleName.split(' ')[0];
-
-        tokens.typography[baseName.toLowerCase()] = {
-          name: baseName,
-          fullName,
-          platform,
-          size,
-          usage: description !== '-' ? description : null
-        };
+        // Parse scale array
+        if (Array.isArray(scale)) {
+          for (const spacingObj of scale) {
+            if (typeof spacingObj === 'object') {
+              for (const [name, value] of Object.entries(spacingObj)) {
+                tokens.spacing[name.toLowerCase()] = {
+                  name,
+                  value,
+                  type: 'spacing'
+                };
+              }
+            }
+          }
+        }
       }
+    } catch {
+      // Spacing file may not exist
     }
 
-    // Parse EFFECT section for elevation
-    const effectSection = content.match(/## EFFECT[\s\S]*?(?=\n## |$)/);
-    if (effectSection) {
-      const rows = effectSection[0].matchAll(/\| \*\*([^*]+)\*\* \| ([^|]+) \|/g);
-      for (const row of rows) {
-        const fullName = row[1].trim();
-        const description = row[2].trim();
+    // Load typography tokens from typography.md
+    try {
+      const typographyFile = path.join(FOUNDATIONS_DIR, 'typography.md');
+      const typographyContent = await fs.readFile(typographyFile, 'utf-8');
+      const typographyParsed = matter(typographyContent);
 
-        if (fullName.includes('Elevation')) {
-          const levelMatch = fullName.match(/level-(\d)/);
-          const level = levelMatch ? levelMatch[1] : null;
-
-          tokens.effects[`elevation-${level}`] = {
-            name: fullName,
-            level,
-            usage: description
+      if (typographyParsed.data.tokens?.typography) {
+        for (const [name, value] of Object.entries(typographyParsed.data.tokens.typography)) {
+          tokens.typography[name.toLowerCase()] = {
+            name,
+            value,
+            type: 'typography'
           };
         }
       }
+    } catch {
+      // Typography file may not exist
     }
 
     return tokens;
   } catch (error) {
     console.error('Error loading tokens:', error);
-    return { colors: {}, typography: {}, effects: {} };
+    return { colors: {}, typography: {}, spacing: {} };
   }
 }
 
@@ -137,24 +129,24 @@ export async function getDesignToken(tokenName, tokenType = 'all') {
     }
   }
 
-  // Search typography
-  if (tokenType === 'all' || tokenType === 'typography') {
-    for (const [key, value] of Object.entries(tokens.typography)) {
+  // Search spacing
+  if (tokenType === 'all' || tokenType === 'spacing') {
+    for (const [key, value] of Object.entries(tokens.spacing)) {
       if (key.includes(normalizedName) || normalizedName.includes(key)) {
         results.push({
-          type: 'typography',
+          type: 'spacing',
           ...value
         });
       }
     }
   }
 
-  // Search effects
-  if (tokenType === 'all' || tokenType === 'effect') {
-    for (const [key, value] of Object.entries(tokens.effects)) {
+  // Search typography
+  if (tokenType === 'all' || tokenType === 'typography') {
+    for (const [key, value] of Object.entries(tokens.typography)) {
       if (key.includes(normalizedName) || normalizedName.includes(key)) {
         results.push({
-          type: 'effect',
+          type: 'typography',
           ...value
         });
       }
@@ -175,11 +167,7 @@ export async function getDesignToken(tokenName, tokenType = 'all') {
   const formatted = results.map(r => {
     let output = `**${r.name}** (${r.type})\n`;
     if (r.category) output += `- Category: ${r.category}\n`;
-    if (r.hex) output += `- Hex: ${r.hex}\n`;
-    if (r.size) output += `- Size: ${r.size}\n`;
-    if (r.platform) output += `- Platform: ${r.platform}\n`;
-    if (r.level) output += `- Level: ${r.level}\n`;
-    if (r.usage && r.usage !== '-') output += `- Usage: ${r.usage}\n`;
+    if (r.value) output += `- Value: ${r.value}\n`;
     return output;
   }).join('\n');
 
@@ -196,21 +184,31 @@ export async function getDesignToken(tokenName, tokenType = 'all') {
  */
 async function formatAllTokens(tokens, type) {
   if (type === 'all') {
-    return `Available token types: color, typography, effect\n\nExample queries: "neptune", "cosmos", "mauna", "elevation"`;
+    return `Available token types: color, typography, spacing\n\nExample queries: "neptune", "cosmos", "mauna", "auditorium"`;
   }
 
   if (type === 'color') {
-    let output = '## Color Tokens\n\n| Token | Hex | Usage |\n|-------|-----|-------|\n';
-    for (const [, data] of Object.entries(tokens.colors)) {
-      output += `| ${data.name} | ${data.hex || '-'} | ${data.usage || '-'} |\n`;
+    let output = '## Color Tokens\n\n| Token | Value | Category |\n|-------|-------|----------|\n';
+    const sortedColors = Object.values(tokens.colors).slice(0, 20);
+    for (const data of sortedColors) {
+      output += `| ${data.name} | ${data.value || '-'} | ${data.category || '-'} |\n`;
+    }
+    return output;
+  }
+
+  if (type === 'spacing') {
+    let output = '## Spacing Tokens\n\n| Token | Value |\n|-------|-------|\n';
+    for (const data of Object.values(tokens.spacing)) {
+      output += `| ${data.name} | ${data.value || '-'} |\n`;
     }
     return output;
   }
 
   if (type === 'typography') {
-    let output = '## Typography Tokens\n\n| Token | Size | Platform |\n|-------|------|----------|\n';
-    for (const [, data] of Object.entries(tokens.typography)) {
-      output += `| ${data.name} | ${data.size || '-'} | ${data.platform || '-'} |\n`;
+    let output = '## Typography Tokens\n\n| Token | Value |\n|-------|-------|\n';
+    const sortedTypography = Object.values(tokens.typography).slice(0, 20);
+    for (const data of sortedTypography) {
+      output += `| ${data.name} | ${JSON.stringify(data.value) || '-'} |\n`;
     }
     return output;
   }

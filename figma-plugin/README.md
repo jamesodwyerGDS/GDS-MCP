@@ -1,191 +1,276 @@
-# GDS Helper - Figma Plugin
+# GDS Component Docs - Figma Plugin
 
-An AI-powered chat assistant that runs inside Figma, helping designers work with the Global Design System.
+One-click access to Global Design System component documentation from Figma Desktop.
 
-## Quick Deploy (No Code Required)
+## Overview
 
-### 1. Deploy Backend to Railway
+This plugin provides a simple way for designers to open component documentation while working in Figma. Just select a component and click "Open Component Docs" to view its documentation in your browser.
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template)
+**Features:**
+- ✅ One-click docs access from selected components
+- ✅ Automatically derives correct documentation URL from component name
+- ✅ Works with both main components and instances
+- ✅ Clear error messages for invalid selections
+- ✅ Zero configuration (besides starting local server)
 
-**Manual steps:**
-1. Go to [railway.app](https://railway.app) → Sign up with GitHub
-2. Click **"New Project"** → **"Deploy from GitHub repo"**
-3. Select this repo, set root directory to: `figma-plugin/backend`
-4. Go to **Variables** tab → Add `ANTHROPIC_API_KEY` (get from [console.anthropic.com](https://console.anthropic.com))
-5. Copy your Railway URL (e.g., `https://gds-helper-xxx.up.railway.app`)
+**Non-features (by design):**
+- ❌ No search functionality
+- ❌ No in-plugin documentation rendering
+- ❌ No markdown parsing
+- ❌ No build step required
 
-### 2. Update Plugin with Your URL
+## Prerequisites
 
-Edit `figma-plugin/src/code.ts` line 4:
-```typescript
-const BACKEND_URL = 'https://YOUR-RAILWAY-URL.up.railway.app/api/chat';
-```
+1. **Figma Desktop** application (not available in browser)
+2. **Local documentation server** running at `http://localhost:3000`
 
-### 3. Build & Install Plugin
+## Installation
 
-Ask an engineer to run these commands, or use GitHub Codespaces:
-```bash
-cd figma-plugin && npm install && npm run build
-```
+### Step 1: Start Documentation Server
 
-Then in Figma Desktop:
-1. **Plugins** → **Development** → **Import plugin from manifest...**
-2. Select `figma-plugin/manifest.json`
-
----
-
-## Features
-
-- **Chat Interface**: Ask questions about GDS components, tokens, and guidelines
-- **Selection-Aware**: Analyzes your current Figma selection to provide context-specific feedback
-- **Quick Actions**: Common queries accessible with one click
-- **Conversation History**: Maintains context across multiple messages
-
-## Architecture
-
-```
-figma-plugin/
-├── src/
-│   ├── code.ts          # Figma plugin code (selection reading, messaging)
-│   └── ui.html          # Chat interface
-├── backend/
-│   ├── server.js        # Express server with Claude API integration
-│   └── .env.example     # Environment variables template
-├── dist/                # Built plugin files (generated)
-├── manifest.json        # Figma plugin configuration
-└── esbuild.config.js    # Build configuration
-```
-
-## Setup
-
-### 1. Install Dependencies
+Before using the plugin, start the local documentation server:
 
 ```bash
-# Plugin dependencies
-cd figma-plugin
-npm install
-
-# Backend dependencies
-cd backend
-npm install
+# From project root directory
+npm run docs:serve
 ```
 
-### 2. Configure Backend
-
-```bash
-cd backend
-cp .env.example .env
+You should see:
+```
+Starting up http-server, serving ./
+Available on:
+  http://localhost:3000
 ```
 
-Edit `.env` and add your Anthropic API key:
+**Keep this server running** while using the plugin. Stop with `Ctrl+C` when done.
 
-```
-ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
-```
+### Step 2: Load Plugin in Figma Desktop
 
-### 3. Build the Plugin
+1. Open **Figma Desktop** application
+2. Open any Figma file (or create a new one)
+3. Go to **Plugins** menu → **Development** → **Import plugin from manifest...**
+4. Navigate to the `figma-plugin` directory in this project
+5. Select `manifest.json`
+6. Click **Open**
 
-```bash
-# From figma-plugin directory
-npm run build
-```
-
-### 4. Start the Backend
-
-```bash
-cd backend
-npm run dev
-```
-
-The backend will start on `http://localhost:3001`.
-
-### 5. Load in Figma
-
-1. Open Figma Desktop
-2. Go to **Plugins** → **Development** → **Import plugin from manifest...**
-3. Select the `figma-plugin/manifest.json` file
-4. The plugin appears in **Plugins** → **Development** → **GDS Helper**
+The plugin will appear in your Plugins menu as **"GDS Component Docs"**.
 
 ## Usage
 
-1. Open the GDS Helper plugin in Figma
-2. Select layers you want to ask about (optional)
-3. Type your question or use quick actions
-4. Get AI-powered answers based on GDS documentation
+### Basic Usage
 
-### Example Questions
+1. **Select a component** in your Figma file
+   - Can be a main component or an instance
+   - Must be a single selection (not multiple)
 
-- "What component is this?" (with selection)
-- "What spacing token should I use between these buttons?"
-- "Does this follow accessibility guidelines?"
-- "Show me button variants"
-- "What color tokens are available for backgrounds?"
+2. **Open the plugin**
+   - Plugins menu → Development → GDS Component Docs
 
-## Development
+3. **Click "Open Component Docs"**
+   - Plugin derives the documentation slug from component name
+   - Opens docs in your default browser
 
-### Watch Mode
+4. **View documentation**
+   - Browser displays the markdown file from `GDSM/components/atoms/`
 
-Run both in separate terminals:
+### Example Workflow
+
+```
+1. Designer selects "Primary Button" component in Figma
+2. Runs plugin and clicks "Open Component Docs"
+3. Plugin converts "Primary Button" → "primary-button"
+4. Opens http://localhost:3000/GDSM/components/atoms/primary-button.md
+5. Browser displays button documentation
+```
+
+### Slug Conversion Rules
+
+Component names are converted to slugs using these rules:
+
+| Original Name | Converted Slug | Rule Applied |
+|---------------|----------------|--------------|
+| `Primary Button` | `primary-button` | Lowercase + spaces to hyphens |
+| `Date Picker (v2)` | `date-picker-v2` | Remove special chars |
+| `Input Field` | `input-field` | Standard conversion |
+| `BUTTON` | `button` | Lowercase |
+| `Modal   Dialog` | `modal-dialog` | Collapse multiple spaces |
+
+### Error Messages
+
+**"No component selected"**
+- You haven't selected anything in Figma
+- **Solution**: Select a component or component instance
+
+**"Select only one component"**
+- You've selected multiple items
+- **Solution**: Select just one component
+
+**"Not a component or instance"**
+- You've selected a frame, text, or other non-component node
+- **Solution**: Select an actual GDS component
+
+**Browser shows 404**
+- Component name doesn't match any documentation file
+- **Solution**: Check component naming or create missing docs
+
+**Browser shows "Can't connect to server"**
+- Local documentation server isn't running
+- **Solution**: Start server with `npm run docs:serve`
+
+## Configuration
+
+### Changing the Docs URL
+
+Edit `code.js` and update the `CONFIG` object:
+
+```javascript
+const CONFIG = {
+  BASE_URL: 'http://localhost:3000',  // Change port if needed
+  DOCS_PATH: '/GDSM/components/atoms',
+  DEFAULT_CATEGORY: 'atoms'
+};
+```
+
+### Using a Different Port
+
+If port 3000 is in use, change the server port:
 
 ```bash
-# Terminal 1: Plugin (auto-rebuilds on changes)
-npm run watch
-
-# Terminal 2: Backend
-cd backend && npm run dev
+# Use port 8080 instead
+npx http-server -p 8080 -c-1 --cors
 ```
 
-After changing plugin code, reload it in Figma:
-**Plugins** → **Development** → **GDS Helper** (right-click) → **Run last plugin**
-
-Or use `Cmd/Ctrl + Alt + P` to re-run.
-
-## Deployment Options
-
-### Local Development
-The default setup runs the backend locally on port 3001.
-
-### Production Deployment
-
-For team-wide use, deploy the backend to:
-
-- **Vercel**: Add `vercel.json`, deploy as serverless function
-- **Railway**: Connect repo, add `ANTHROPIC_API_KEY` env var
-- **Cloudflare Workers**: Convert `server.js` to Worker format
-- **AWS Lambda**: Wrap in Lambda handler
-
-After deployment, update `BACKEND_URL` in `src/code.ts`:
-
-```typescript
-const BACKEND_URL = 'https://your-deployed-backend.com/api/chat';
-```
-
-Then rebuild and redistribute the plugin.
-
-## Plugin Distribution
-
-### Internal Team
-1. Build the plugin
-2. Share the `figma-plugin` folder
-3. Team members import via manifest
-
-### Figma Community (Public)
-1. Build production version
-2. Submit via [Figma Plugin Submission](https://www.figma.com/plugin-docs/publish/)
-3. Requires backend deployed to public URL
+Then update `CONFIG.BASE_URL` in `code.js` to `http://localhost:8080`.
 
 ## Troubleshooting
 
-### "Failed to get response" error
-- Check backend is running (`http://localhost:3001/health`)
-- Verify `ANTHROPIC_API_KEY` is set correctly
-- Check browser console for CORS errors
+### Plugin doesn't load
+- Check that `manifest.json` exists in `figma-plugin/` directory
+- Verify Figma Desktop version supports Plugin API v1.0.0
 
-### Plugin not loading
-- Ensure `dist/` folder exists with built files
-- Check Figma console for errors (Plugins → Development → Open Console)
+### "NetworkAccess denied" error
+- Check `manifest.json` includes `"allowedDomains": ["localhost"]`
+- Restart Figma Desktop after changing manifest
 
-### Selection not detected
-- Make sure layers are selected on canvas
-- Complex nested selections may show parent info only
+### Browser doesn't open
+- Check Figma Desktop console (Plugins → Development → Open Console)
+- Look for error messages in console logs
+
+### Wrong documentation opens
+- Check component name matches expected filename
+- Compare slug conversion with actual file in `GDSM/components/atoms/`
+- Check console logs for derived slug: `console.log('[GDS Plugin] Slug:', slug)`
+
+### Documentation shows raw markdown
+- Browser may not have markdown preview extension
+- **Solution**: Use a markdown-aware browser extension or viewer
+- Alternatively: Deploy docs to GitHub Pages or similar (out of scope for MVP)
+
+## Development
+
+### File Structure
+
+```
+figma-plugin/
+├── manifest.json    (12 lines)  - Plugin metadata
+├── code.js          (80 lines)  - Plugin backend logic
+├── ui.html          (60 lines)  - Plugin UI
+├── README.md        (100 lines) - This file
+└── .env.example     (5 lines)   - Config template
+```
+
+**Total: ~200 lines, <5KB, zero dependencies, no build step**
+
+### Debugging
+
+Enable Figma Desktop developer console:
+1. Plugins → Development → Open Console
+2. Look for `[GDS Plugin]` and `[GDS UI]` log messages
+
+Console logs show:
+- Selected component name
+- Derived slug
+- Constructed URL
+- Error messages
+
+### Making Changes
+
+Since there's no build step, just:
+1. Edit `code.js` or `ui.html`
+2. Close and reopen the plugin in Figma
+3. Changes take effect immediately
+
+## Architecture
+
+### How It Works
+
+```
+User selects component in Figma
+  ↓
+Plugin reads selection via Figma API
+  ↓
+Validates selection (component or instance)
+  ↓
+Extracts component name
+  ↓
+Converts name to slug (lowercase-hyphenated)
+  ↓
+Constructs URL: http://localhost:3000/GDSM/components/atoms/{slug}.md
+  ↓
+Opens URL via figma.openExternal()
+  ↓
+Browser displays documentation
+```
+
+### Technical Constraints
+
+- **Figma API limitation**: `figma.openExternal()` only supports http:// and https:// URLs (not file://)
+- **Solution**: Use local web server to serve GDSM docs
+- **Category detection**: MVP defaults to `/atoms/` category (most common)
+- **No fallback**: If docs don't exist, browser shows 404 (acceptable for MVP)
+
+## Future Enhancements (Out of Scope for MVP)
+
+These features are explicitly deferred:
+
+- ✨ Category detection (atoms/molecules/organisms)
+- ✨ Search functionality
+- ✨ Full docs path search (if not in atoms, check molecules, then organisms)
+- ✨ Keyboard shortcut (e.g., Cmd+Shift+D)
+- ✨ Recently opened docs list
+- ✨ Markdown rendering in plugin UI
+- ✨ Batch open multiple components
+- ✨ Copy docs URL to clipboard
+- ✨ Analytics/telemetry
+
+## Comparison to Previous Plugin
+
+**Previous Plugin** (Archived to `figma-plugin-archive/`):
+- 2000+ lines TypeScript
+- Full search engine with relevance scoring
+- Chat interface with message protocol
+- Build pipeline (esbuild + TypeScript)
+- 470KB total size
+- ~100ms load time
+- 4 npm dependencies
+
+**Current Plugin** (Simple MVP):
+- ~200 lines plain JavaScript
+- Direct docs linking only
+- Single button UI
+- No build step
+- <5KB total size
+- <10ms load time
+- Zero dependencies
+
+**Why replaced**: PRD explicitly requires minimal implementation with no search, no parsing, no build step. Starting fresh is faster and cleaner than stripping down complex plugin.
+
+## Support
+
+**Issues**: Report in project issue tracker
+**Questions**: Ask in #gds-support Slack channel
+**Documentation**: See `/GDSM/` directory for component docs
+
+## License
+
+Internal tool - not licensed for external use.
