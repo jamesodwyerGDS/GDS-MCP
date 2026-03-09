@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Digest — March 09, 2026</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            line-height: 1.7;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        /* Header — bold, raw, oversized */
+        .header {
+            padding: 60px 0 20px;
+            border-bottom: 4px solid #fff;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 1.1;
+        }
+
+        .header .date {
+            font-size: 14px;
+            color: #888;
+            font-weight: 400;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .tagline {
+            font-size: 14px;
+            color: #666;
+            margin: 16px 0 0;
+            padding: 16px 0 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            padding: 0;
+        }
+
+        /* Section headings — stark dividers */
+        h2 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0a0a0a;
+            background: #00ff88;
+            display: inline-block;
+            padding: 6px 12px;
+            margin-top: 48px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* Top Stories */
+        .top-stories .top-story {
+            border: 2px solid #333;
+            padding: 24px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .top-stories .top-story:hover {
+            border-color: #00ff88;
+        }
+
+        .top-stories .top-story h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            text-transform: none;
+        }
+
+        .top-stories .top-story p {
+            font-size: 14px;
+            color: #b0b0b0;
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        .source-link {
+            font-size: 12px;
+            color: #666;
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #222;
+        }
+
+        .source-link a {
+            color: #00ff88;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 11px;
+        }
+
+        .source-link a:hover {
+            color: #fff;
+            background: #00ff88;
+            padding: 2px 4px;
+        }
+
+        /* Notable Developments */
+        .notable ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .notable ul li {
+            padding: 16px 0;
+            border-bottom: 1px solid #222;
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.7;
+        }
+
+        .notable ul li:last-child {
+            border-bottom: none;
+        }
+
+        /* Quick Hits */
+        .quick-hits ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .quick-hits ul li {
+            padding: 8px 0 8px 24px;
+            position: relative;
+            font-size: 13px;
+            color: #999;
+            line-height: 1.6;
+        }
+
+        .quick-hits ul li::before {
+            content: "//";
+            position: absolute;
+            left: 0;
+            color: #00ff88;
+            font-weight: 700;
+        }
+
+        /* Worth Watching */
+        .worth-watching {
+            border: 2px solid #ff6600;
+            padding: 24px;
+            margin-top: 32px;
+        }
+
+        .worth-watching h2 {
+            background: #ff6600;
+            color: #0a0a0a;
+            margin-top: 0;
+        }
+
+        .worth-watching ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .worth-watching ul li {
+            padding: 12px 0;
+            border-bottom: 1px solid #332200;
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.7;
+        }
+
+        .worth-watching ul li:last-child {
+            border-bottom: none;
+        }
+
+        /* Deep Dives */
+        .deep-dives ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .deep-dives ul li {
+            padding: 16px;
+            margin-bottom: 8px;
+            border: 1px solid #333;
+            background: #111;
+        }
+
+        .deep-dives ul li:hover {
+            border-color: #00ff88;
+        }
+
+        .deep-dives ul li:last-child {
+            margin-bottom: 0;
+        }
+
+        .deep-dives ul li a {
+            color: #00ff88;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .deep-dives ul li a:hover {
+            color: #fff;
+        }
+
+        /* Common inline styles */
+        a {
+            color: #00ff88;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        strong {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        em {
+            font-style: italic;
+            color: #888;
+        }
+
+        blockquote {
+            font-style: normal;
+            color: #888;
+            border-left: 4px solid #00ff88;
+            padding-left: 16px;
+            margin: 16px 0;
+        }
+
+        .footer {
+            text-align: left;
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 4px solid #333;
+            font-size: 11px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                color: #000;
+            }
+            .content {
+                padding: 0;
+            }
+            .container {
+                max-width: 100%;
+            }
+            h2 {
+                background: #000;
+                color: #fff;
+            }
+            .worth-watching {
+                border-color: #000;
+            }
+            .worth-watching h2 {
+                background: #000;
+            }
+            a {
+                color: #000;
+            }
+            a::after {
+                content: " (" attr(href) ")";
+                font-size: 10px;
+                color: #666;
+            }
+            .top-stories .top-story {
+                border-color: #000;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 12px 40px;
+            }
+            .header {
+                padding: 36px 0 16px;
+            }
+            .header h1 {
+                font-size: 32px;
+            }
+            .top-stories .top-story {
+                padding: 18px;
+            }
+            .worth-watching {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI News<br>Digest</h1>
+            <div class="date">March 09, 2026</div>
+        </div>
+        <div class="tagline">Your daily TL;DR of the most important AI developments.</div>
+        <div class="content">
+            <section class="top-stories">
+            <h2>Top Stories</h2>
+            <article class="top-story">
+            <h3>Claude Opus 4.6 Finds 22 Firefox Vulnerabilities in Autonomous Security Scan</h3>
+            <p>Anthropic partnered with Mozilla to point Claude Opus 4.6 at ~6,000 C++ Firefox source files over two weeks. The result: 22 discovered vulnerabilities (14 high-severity), most patched in Firefox 148.0 — nearly one-fifth of all high-severity Firefox bugs remediated in all of 2025. This is the first major public demonstration of Claude performing autonomous, production-quality security research at scale on critical open-source infrastructure.</p>
+            <p class="source-link"><strong>Source:</strong> <a href="https://www.anthropic.com/news/mozilla-firefox-security" target="_blank">Anthropic</a></p>
+            </article>
+            <article class="top-story">
+            <h3>Terrazzo 2.0.0 Release Candidate Ships After 4.5 Years</h3>
+            <p>Drew Powers published the first post on the new Terrazzo (formerly cobalt-ui) blog: a 2.0.0 Release Candidate announcement. Built natively on the DTCG 2025.10 spec, v2.0 introduces Token Resolvers, `$extends`, `$refs`, and a redesigned JavaScript plugin system. After 4.5 years of development, a stable release is imminent — a meaningful milestone for the DTCG-native tooling ecosystem.</p>
+            <p class="source-link"><strong>Source:</strong> <a href="https://github.com/drwpow/cobalt-ui/commit/ea7bde1dc9cba1277a30d5036cb356a6faa04d7a" target="_blank">Terrazzo GitHub</a></p>
+            </article>
+            <article class="top-story">
+            <h3>Figma Goes Multi-AI: Claude Code and OpenAI Codex Integrations Land Back-to-Back</h3>
+            <p>Figma integrated Anthropic's Claude Code (~Feb 19) and then OpenAI's Codex (Feb 26) in rapid succession, confirming a deliberate multi-AI-vendor strategy for design-to-code workflows. Combined with last year's Google Gemini partnership and the Weavy acquisition for generative media, Figma is betting heavily on AI as its primary growth vector.</p>
+            <p class="source-link"><strong>Source:</strong> <a href="https://techcrunch.com/2026/02/26/figma-partners-with-openai-to-bake-in-support-for-codex/" target="_blank">TechCrunch</a></p>
+            </article>
+            <article class="top-story">
+            <h3>NNG: Generative UI Has Arrived — With Buttons and Checkboxes</h3>
+            <p>Nielsen Norman Group's Kate Moran argues generative UI has crossed from theory into practice. AI chat interfaces are now contextually generating simple form elements — checkboxes, buttons, selectors — that reduce friction and cognitive load. The implication for design systems: they must evolve to support runtime-generated components, not just static ones.</p>
+            <p class="source-link"><strong>Source:</strong> <a href="https://www.nngroup.com/articles/genui-buttons-and-checkboxes/" target="_blank">NNG</a></p>
+            </article>
+            </section>
+            <section class="notable">
+            <h2>Notable Developments</h2>
+            <ul>
+            <li><strong>Brad Frost: "Real-Time UI"</strong>: A vision for using AI + design systems to generate working UI components live during conversations and meetings — design systems as the foundation that gives AI-generated UI coherence. (<a href="https://bradfrost.com/blog/post/real-time-ui/" target="_blank">bradfrost.com</a>)</li>
+            <li><strong>Zeroheight: How LLMs Use MCPs to Read Your Design System</strong>: Practical guidance on how LLMs prioritise design system documentation via MCP servers, and how to write docs and prompts that produce reliable AI-assisted outputs. (<a href="https://zeroheight.com/blog/how-llms-use-mcps-to-read-your-design-system-and-how-to-write-prompts-that-work-with-that/" target="_blank">zeroheight</a>)</li>
+            <li><strong>Clinejection: Prompt Injection Supply Chain Attack</strong>: A real-world exploit manipulated Cline's AI-powered issue triage into installing a malicious npm package, briefly shipping compromised code as Cline v2.3.0. A cautionary tale for anyone building agentic AI workflows. (<a href="https://simonwillison.net/2026/Mar/6/clinejection/" target="_blank">Simon Willison</a>)</li>
+            <li><strong>Storybook Multi-Version Security Patches</strong>: Coordinated security fixes across v7, v8, v9, and v10 release lines (March 5-6) close WebSocket/HTTP request-forgery vulnerabilities. If you use Storybook, update now. (<a href="https://github.com/storybookjs/storybook/releases" target="_blank">GitHub</a>)</li>
+            <li><strong>Anthropic Challenges "Supply Chain Risk" Designation</strong>: Dario Amodei announced Anthropic will contest in court a Department of War designation labeling it a national security supply chain risk — the first AI company to publicly fight such a ruling. (<a href="https://www.anthropic.com/news/where-stand-department-war" target="_blank">Anthropic</a>)</li>
+            </ul>
+            </section>
+            <section class="quick-hits">
+            <h2>Quick Hits</h2>
+            <ul>
+            <li>Donald Knuth revealed Claude Opus 4.6 solved a mathematical open problem he'd been working on for weeks, prompting him to revise his views on generative AI. (<a href="https://simonwillison.net/2026/Mar/3/donald-knuth/" target="_blank">Simon Willison</a>)</li>
+            <li>Storybook + npmx partnership embeds live interactive component previews directly on npm package pages. (<a href="https://storybook.js.org/blog/storybook-npmx/" target="_blank">Storybook Blog</a>)</li>
+            <li>Penpot is experimenting with MCP servers for AI-powered design workflows — natural-language component generation, accessibility analysis, and design system validation. (<a href="https://www.smashingmagazine.com/2026/01/penpot-experimenting-mcp-servers-ai-powered-design-workflows/" target="_blank">Smashing Magazine</a>)</li>
+            <li>DTCG community opened an i18n proposal for token string properties — enabling localised labels like `{"en": "red", "de": "rot"}`. (<a href="https://github.com/design-tokens/community-group/issues/396" target="_blank">GitHub Issue #396</a>)</li>
+            <li>Supernova's February release adds semantic versioning for design system containers — directly relevant to multi-version token distribution. (<a href="https://supernova.io/blog" target="_blank">Supernova Blog</a>)</li>
+            <li>Tokens Studio v2.11.1 ships bug fixes for padding tokens, tooltip display, and variable scoping. (<a href="https://github.com/tokens-studio/figma-plugin/releases" target="_blank">GitHub</a>)</li>
+            <li>A developer rewrote the LGPL `chardet` library as MIT using Claude Code, sparking debate about AI-assisted clean-room relicensing. (<a href="https://simonwillison.net/2026/Mar/5/chardet/" target="_blank">Simon Willison</a>)</li>
+            </ul>
+            </section>
+            <section class="worth-watching">
+            <h2>Worth Watching</h2>
+            <ul>
+            <li><strong>DTCG Prepares for Public Communication Push</strong>: The W3C Design Tokens Community Group is building blog infrastructure on designtokens.org — signalling increased public communication following the October 2025 v1.0 stable spec release. (<a href="https://github.com/design-tokens/community-group/pull/395" target="_blank">GitHub PR #395</a>)</li>
+            <li><strong>AI + Design Systems Education Growing</strong>: Brad Frost launched biweekly live jam sessions for the AI & Design Systems course community — early indicator of structured practitioner demand forming around this intersection. (<a href="https://bradfrost.com/blog/post/announcing-live-ai-design-systems-jam-sessions/" target="_blank">bradfrost.com</a>)</li>
+            </ul>
+            </section>
+            <section class="deep-dives">
+            <h2>Recommended Deep Dives</h2>
+            <ul>
+            <li><a href="https://www.smashingmagazine.com/2026/02/designing-agentic-ai-practical-ux-patterns/" target="_blank">Designing For Agentic AI: Practical UX Patterns</a> — Six concrete UX patterns (Intent Preview, Autonomy Dial, Confidence Signal, Escalation Pathway) for building trustworthy agentic AI systems. Essential reading for any design team working with AI agents.</li>
+            <li><a href="https://www.smashingmagazine.com/2026/03/human-strategy-ai-accelerated-workflow/" target="_blank">Human Strategy In An AI-Accelerated Workflow</a> — How the designer role is shifting from pixel manipulation to directing intent, with McKinsey data showing AI can reduce design task time by up to 70%.</li>
+            <p><em>This digest focuses on Claude/Anthropic product updates, designer workflows using AI, design system tooling, and design token standards.</em></p>
+            </ul>
+            </section>
+        </div>
+        <div class="footer">
+            Generated by Claude Code &mdash; March 09, 2026
+        </div>
+    </div>
+</body>
+</html>
