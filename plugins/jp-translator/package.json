@@ -1,0 +1,14 @@
+{
+  "name": "jp-translator",
+  "version": "0.1.0",
+  "description": "Figma plugin to translate GDS component text to Japanese",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.100.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}
