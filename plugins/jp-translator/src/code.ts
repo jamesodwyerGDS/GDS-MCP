@@ -1,0 +1,173 @@
+figma.showUI(__html__, { width: 320, height: 400 });
+
+interface TextNodeInfo {
+  id: string;
+  characters: string;
+  fontName: FontName;
+}
+
+function collectTextNodes(root: BaseNode): TextNodeInfo[] {
+  const textNodes: TextNodeInfo[] = [];
+
+  function walk(node: BaseNode): void {
+    if (node.type === "TEXT") {
+      const textNode = node as TextNode;
+      const fontName =
+        textNode.fontName === figma.mixed
+          ? textNode.getRangeFontName(0, 1) as FontName
+          : textNode.fontName;
+
+      textNodes.push({
+        id: textNode.id,
+        characters: textNode.characters,
+        fontName,
+      });
+    }
+    if ("children" in node) {
+      for (const child of (node as ChildrenMixin).children) {
+        walk(child);
+      }
+    }
+  }
+
+  walk(root);
+  return textNodes;
+}
+
+function getTranslationScope(): { root: BaseNode; scopeName: string } {
+  const selection = figma.currentPage.selection;
+  if (selection.length > 0) {
+    return { root: selection[0], scopeName: selection[0].name };
+  }
+  return { root: figma.currentPage, scopeName: "Entire page" };
+}
+
+function sendScopeInfo(): void {
+  const { scopeName } = getTranslationScope();
+  figma.ui.postMessage({ type: "scope-info", scopeName });
+}
+
+figma.on("selectionchange", () => {
+  sendScopeInfo();
+});
+
+sendScopeInfo();
+
+const WEIGHT_MAP: Record<string, string> = {
+  Thin: "Light",
+  ExtraLight: "Light",
+  Light: "Light",
+  Regular: "Regular",
+  Normal: "Regular",
+  Medium: "Medium",
+  SemiBold: "Bold",
+  DemiBold: "Bold",
+  Bold: "Bold",
+  ExtraBold: "Black",
+  Black: "Black",
+  Heavy: "Black",
+};
+
+function mapWeightToNotoStyle(style: string): string {
+  const weight = style.split(" ")[0];
+  return WEIGHT_MAP[weight] ?? "Regular";
+}
+
+async function applyTranslations(
+  textNodes: TextNodeInfo[],
+  translations: string[]
+): Promise<void> {
+  const stylesNeeded = new Set<string>();
+  for (const nodeInfo of textNodes) {
+    const notoStyle = mapWeightToNotoStyle(nodeInfo.fontName.style);
+    stylesNeeded.add(notoStyle);
+  }
+
+  const loadedStyles = new Set<string>();
+  for (const style of stylesNeeded) {
+    try {
+      await figma.loadFontAsync({ family: "Noto Sans JP", style });
+      loadedStyles.add(style);
+    } catch {
+      console.warn(`Failed to load Noto Sans JP ${style}, will fall back to Regular`);
+    }
+  }
+
+  if (!loadedStyles.has("Regular")) {
+    await figma.loadFontAsync({ family: "Noto Sans JP", style: "Regular" });
+    loadedStyles.add("Regular");
+  }
+
+  for (let i = 0; i < textNodes.length; i++) {
+    const nodeInfo = textNodes[i];
+    const translation = translations[i];
+    if (!translation) continue;
+
+    const node = figma.getNodeById(nodeInfo.id) as TextNode;
+    if (!node) continue;
+
+    try {
+      await figma.loadFontAsync(nodeInfo.fontName);
+    } catch {
+      continue;
+    }
+
+    let targetStyle = mapWeightToNotoStyle(nodeInfo.fontName.style);
+    if (!loadedStyles.has(targetStyle)) {
+      targetStyle = "Regular";
+    }
+
+    node.characters = translation;
+    node.fontName = { family: "Noto Sans JP", style: targetStyle };
+  }
+}
+
+figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
+  if (msg.type === "translate") {
+    const { root, scopeName } = getTranslationScope();
+    const textNodes = collectTextNodes(root);
+
+    if (textNodes.length === 0) {
+      figma.ui.postMessage({
+        type: "error",
+        message: "No text layers found in " + scopeName,
+      });
+      return;
+    }
+
+    figma.ui.postMessage({
+      type: "scope-info",
+      scopeName,
+    });
+
+    const strings = textNodes.map((n) => n.characters);
+    figma.ui.postMessage({
+      type: "translate-request",
+      strings,
+      nodeCount: textNodes.length,
+    });
+  }
+
+  if (msg.type === "translate-result") {
+    const translations = msg.translations as string[];
+    const { root } = getTranslationScope();
+    const textNodes = collectTextNodes(root);
+
+    await applyTranslations(textNodes, translations);
+
+    figma.ui.postMessage({
+      type: "done",
+      count: translations.length,
+    });
+  }
+
+  if (msg.type === "save-key") {
+    const key = msg.key as string;
+    await figma.clientStorage.setAsync("anthropic-api-key", key);
+  }
+
+  if (msg.type === "load-key") {
+    const key = await figma.clientStorage.getAsync("anthropic-api-key");
+    figma.ui.postMessage({ type: "key-loaded", key: key ?? null });
+  }
+};
