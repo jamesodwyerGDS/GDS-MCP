@@ -161,13 +161,4 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
     });
   }
 
-  if (msg.type === "save-key") {
-    const key = msg.key as string;
-    await figma.clientStorage.setAsync("anthropic-api-key", key);
-  }
-
-  if (msg.type === "load-key") {
-    const key = await figma.clientStorage.getAsync("anthropic-api-key");
-    figma.ui.postMessage({ type: "key-loaded", key: key ?? null });
-  }
 };
