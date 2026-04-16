@@ -492,14 +492,94 @@
       }
     }
 
-    async function translateStrings(strings, sourceLang, targetLang) {
-      var translations = [];
-      for (var i = 0; i < strings.length; i++) {
-        setStatus("progress", "Translating " + (i + 1) + "/" + strings.length + "...");
-        var translation = await translateString(strings[i], sourceLang, targetLang);
-        translations.push(translation);
+    // --- Parallel Translation Engine ---
+
+    function delay(ms) {
+      return new Promise(function(resolve) { setTimeout(resolve, ms); });
+    }
+
+    async function withRetry(fn, maxRetries, retryDelayMs) {
+      var lastError;
+      for (var attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          return await fn();
+        } catch (err) {
+          lastError = err;
+          if (err.message && err.message.includes("429")) {
+            setStatus("progress", "Rate limited \u2014 pausing 5s...");
+            await delay(5000);
+          } else if (attempt < maxRetries) {
+            var backoff = retryDelayMs * Math.pow(2, attempt);
+            await delay(backoff);
+          }
+        }
       }
-      return translations;
+      throw lastError;
+    }
+
+    async function translateStrings(strings, sourceLang, targetLang) {
+      var CONCURRENCY = 3;
+      var MIN_DELAY_MS = 200;
+      var MAX_RETRIES = 3;
+      var RETRY_DELAY_MS = 1000;
+
+      var translations = new Array(strings.length).fill(null);
+      var completedCount = 0;
+      var failedCount = 0;
+      var activeCount = 0;
+      var nextIndex = 0;
+
+      return new Promise(function(resolve) {
+        function updateProgress() {
+          var total = strings.length;
+          var done = completedCount + failedCount;
+          if (failedCount > 0) {
+            setStatus("progress", "Translating " + done + "/" + total + " (" + failedCount + " failed)...");
+          } else {
+            setStatus("progress", "Translating " + done + "/" + total + "...");
+          }
+        }
+
+        async function runNext() {
+          if (cancelRequested) {
+            if (activeCount === 0) resolve(translations);
+            return;
+          }
+
+          if (nextIndex >= strings.length) {
+            if (activeCount === 0) resolve(translations);
+            return;
+          }
+
+          var index = nextIndex++;
+          activeCount++;
+
+          try {
+            var result = await withRetry(
+              function() { return translateString(strings[index], sourceLang, targetLang); },
+              MAX_RETRIES,
+              RETRY_DELAY_MS
+            );
+            translations[index] = result;
+            completedCount++;
+          } catch (err) {
+            failedCount++;
+            translations[index] = null;
+          }
+
+          activeCount--;
+          updateProgress();
+
+          await delay(MIN_DELAY_MS);
+          runNext();
+        }
+
+        updateProgress();
+        var initialBatch = Math.min(CONCURRENCY, strings.length);
+        for (var i = 0; i < initialBatch; i++) {
+          runNext();
+        }
+      });
     }
 
     // --- Message Handling ---
@@ -516,26 +596,40 @@
       if (msg.type === "translate-request") {
         setStatus("progress", "Translating " + msg.nodeCount + " text layers...");
         try {
-          const translations = await translateStrings(
+          var translations = await translateStrings(
             msg.strings,
             sourceLangEl.value,
             targetLangEl.value
           );
+
+          var successCount = translations.filter(function(t) { return t !== null; }).length;
+          var failedCount = translations.length - successCount;
+
           setStatus("progress", "Applying translations...");
           parent.postMessage(
-            { pluginMessage: { type: "translate-result", translations, targetLang: targetLangEl.value } },
+            { pluginMessage: { type: "translate-result", translations: translations, targetLang: targetLangEl.value } },
             "*"
           );
+
+          if (cancelRequested) {
+            setStatus("success", "Cancelled \u2014 " + successCount + "/" + translations.length + " applied");
+          } else if (failedCount > 0) {
+            setStatus("success", "Done \u2014 " + successCount + "/" + translations.length + " translated (" + failedCount + " failed)");
+          }
         } catch (err) {
           setStatus("error", err.message);
-          isTranslating = false;
-          updateTranslateButton();
         }
+        isTranslating = false;
+        cancelRequested = false;
+        updateTranslateButton();
       }
 
       if (msg.type === "done") {
-        setStatus("success", "Done — " + msg.count + " layers translated");
+        if (!statusEl.textContent.startsWith("Cancelled") && !statusEl.textContent.includes("failed")) {
+          setStatus("success", "Done \u2014 " + msg.count + " layers translated");
+        }
         isTranslating = false;
+        cancelRequested = false;
         updateTranslateButton();
       }
 
