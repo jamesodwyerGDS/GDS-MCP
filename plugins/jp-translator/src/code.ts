@@ -14,6 +14,7 @@ interface SnapshotEntry {
 
 let undoSnapshot: SnapshotEntry[] = [];
 let pendingTextNodes: TextNodeInfo[] = [];
+let pendingRoot: BaseNode | null = null;
 
 function collectTextNodes(root: BaseNode): TextNodeInfo[] {
   const textNodes: TextNodeInfo[] = [];
@@ -110,60 +111,72 @@ interface RtlSnapshot {
 
 let rtlSnapshot: RtlSnapshot | null = null;
 
+function collectAllTextNodes(node: BaseNode): TextNode[] {
+  const results: TextNode[] = [];
+  if (node.type === "TEXT") {
+    results.push(node as TextNode);
+  }
+  if ("children" in node) {
+    for (const child of (node as ChildrenMixin).children) {
+      results.push(...collectAllTextNodes(child));
+    }
+  }
+  return results;
+}
+
 function applyRtlToRoot(root: BaseNode, targetLang: string): void {
   if (!isRtlLanguage(targetLang)) return;
-  if (!("layoutMode" in root)) return;
+  if (!("children" in root)) return;
 
-  const frame = root as FrameNode;
+  const isFrame = "layoutMode" in root;
+  const frame = isFrame ? root as FrameNode : null;
 
-  // Capture RTL snapshot for revert
+  // Collect text alignments from ALL text nodes in scope for snapshot
+  const allTextNodes = collectAllTextNodes(root);
   const textAlignments: Array<{ nodeId: string; alignment: string }> = [];
-  for (const child of frame.children) {
-    if (child.type === "TEXT") {
-      textAlignments.push({ nodeId: child.id, alignment: child.textAlignHorizontal });
-    }
+  for (const textNode of allTextNodes) {
+    textAlignments.push({ nodeId: textNode.id, alignment: textNode.textAlignHorizontal });
   }
 
   rtlSnapshot = {
-    rootId: frame.id,
-    paddingLeft: frame.paddingLeft,
-    paddingRight: frame.paddingRight,
-    primaryAxisAlignItems: frame.layoutMode !== "NONE" ? frame.primaryAxisAlignItems : "MIN",
-    childOrder: frame.children.map((c) => c.id),
+    rootId: root.id,
+    paddingLeft: frame ? frame.paddingLeft : 0,
+    paddingRight: frame ? frame.paddingRight : 0,
+    primaryAxisAlignItems: (frame && frame.layoutMode !== "NONE") ? frame.primaryAxisAlignItems : "MIN",
+    childOrder: frame ? frame.children.map((c) => c.id) : [],
     textAlignments,
   };
 
-  // Swap padding left/right
-  if (frame.layoutMode !== "NONE") {
-    const tempPadding = frame.paddingLeft;
-    frame.paddingLeft = frame.paddingRight;
-    frame.paddingRight = tempPadding;
-  }
-
-  // Flip primary axis alignment on horizontal auto-layout
-  if (frame.layoutMode === "HORIZONTAL") {
-    if (frame.primaryAxisAlignItems === "MIN") {
-      frame.primaryAxisAlignItems = "MAX";
-    } else if (frame.primaryAxisAlignItems === "MAX") {
-      frame.primaryAxisAlignItems = "MIN";
+  if (frame) {
+    // Swap padding left/right
+    if (frame.layoutMode !== "NONE") {
+      const tempPadding = frame.paddingLeft;
+      frame.paddingLeft = frame.paddingRight;
+      frame.paddingRight = tempPadding;
     }
 
-    // Reverse child order
-    const children = [...frame.children];
-    for (let i = children.length - 1; i >= 0; i--) {
-      frame.appendChild(children[i]);
-    }
-  }
-
-  // Flip text alignment on direct child text nodes
-  for (const child of frame.children) {
-    if (child.type === "TEXT") {
-      const textNode = child as TextNode;
-      if (textNode.textAlignHorizontal === "LEFT") {
-        textNode.textAlignHorizontal = "RIGHT";
-      } else if (textNode.textAlignHorizontal === "RIGHT") {
-        textNode.textAlignHorizontal = "LEFT";
+    // Flip primary axis alignment on horizontal auto-layout
+    if (frame.layoutMode === "HORIZONTAL") {
+      if (frame.primaryAxisAlignItems === "MIN") {
+        frame.primaryAxisAlignItems = "MAX";
+      } else if (frame.primaryAxisAlignItems === "MAX") {
+        frame.primaryAxisAlignItems = "MIN";
       }
+
+      // Reverse child order
+      const children = [...frame.children];
+      for (let i = children.length - 1; i >= 0; i--) {
+        frame.appendChild(children[i]);
+      }
+    }
+  }
+
+  // Flip text alignment on ALL text nodes in scope
+  for (const textNode of allTextNodes) {
+    if (textNode.textAlignHorizontal === "LEFT") {
+      textNode.textAlignHorizontal = "RIGHT";
+    } else if (textNode.textAlignHorizontal === "RIGHT") {
+      textNode.textAlignHorizontal = "LEFT";
     }
   }
 }
@@ -295,6 +308,7 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
     }
 
     pendingTextNodes = textNodes;
+    pendingRoot = root;
 
     if (duplicate) {
       if (root.type === "PAGE") {
@@ -334,8 +348,11 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
 
     await applyTranslations(textNodes, translations, targetLang);
 
-    const { root } = getTranslationScope();
-    applyRtlToRoot(root, targetLang);
+    const root = pendingRoot;
+    pendingRoot = null;
+    if (root) {
+      applyRtlToRoot(root, targetLang);
+    }
 
     figma.ui.postMessage({ type: "snapshot-ready" });
     figma.ui.postMessage({
