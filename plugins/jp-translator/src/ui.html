@@ -390,21 +390,106 @@
       revertBtn.disabled = true;
     };
 
-    // --- Translation (placeholder — wired in later tasks) ---
-    async function translateString(text, sourceLang, targetLang) {
+    // --- Translation Providers ---
+
+    async function translateMyMemory(text, sourceLang, targetLang) {
       const langPair = (sourceLang || "en") + "|" + targetLang;
       const encodedText = encodeURIComponent(text);
       const response = await fetch(
         "https://api.mymemory.translated.net/get?q=" + encodedText + "&langpair=" + langPair
       );
       if (!response.ok) {
-        throw new Error("Translation API error (" + response.status + ")");
+        throw new Error("MyMemory API error (" + response.status + ")");
       }
       const data = await response.json();
       if (data.responseStatus !== 200) {
         throw new Error("Translation failed: " + (data.responseDetails || "Unknown error"));
       }
       return data.responseData.translatedText;
+    }
+
+    async function translateDeepL(text, sourceLang, targetLang, apiKey) {
+      const body = new URLSearchParams();
+      body.append("text", text);
+      body.append("target_lang", targetLang.toUpperCase().replace("-", ""));
+      if (sourceLang) body.append("source_lang", sourceLang.toUpperCase());
+
+      const response = await fetch("https://api-free.deepl.com/v2/translate", {
+        method: "POST",
+        headers: {
+          "Authorization": "DeepL-Auth-Key " + apiKey,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: body.toString(),
+      });
+      if (!response.ok) {
+        throw new Error("DeepL API error (" + response.status + ")");
+      }
+      const data = await response.json();
+      return data.translations[0].text;
+    }
+
+    async function translateGoogle(text, sourceLang, targetLang, apiKey) {
+      const params = new URLSearchParams();
+      params.append("q", text);
+      params.append("target", targetLang);
+      if (sourceLang) params.append("source", sourceLang);
+      params.append("key", apiKey);
+
+      const response = await fetch(
+        "https://translation.googleapis.com/language/translate/v2?" + params.toString(),
+        { method: "POST" }
+      );
+      if (!response.ok) {
+        throw new Error("Google Translate API error (" + response.status + ")");
+      }
+      const data = await response.json();
+      return data.data.translations[0].translatedText;
+    }
+
+    async function translateClaude(text, sourceLang, targetLang, apiKey) {
+      const sourceName = sourceLang
+        ? (sourceLangEl.options[sourceLangEl.selectedIndex]?.textContent || sourceLang)
+        : "the source language";
+      const targetName = targetLangEl.options[targetLangEl.selectedIndex]?.textContent || targetLang;
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "claude-haiku-4-5-20251001",
+          max_tokens: 1024,
+          system: "You are a translator. Translate the given text from " + sourceName + " to " + targetName + ". Return ONLY the translated text, nothing else.",
+          messages: [{ role: "user", content: text }],
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Claude API error (" + response.status + ")");
+      }
+      const data = await response.json();
+      return data.content[0].text;
+    }
+
+    async function translateString(text, sourceLang, targetLang) {
+      const key = apiKeys[currentProvider] || "";
+      switch (currentProvider) {
+        case "deepl":
+          if (!key) throw new Error("DeepL requires an API key \u2014 add it in Settings");
+          return translateDeepL(text, sourceLang, targetLang, key);
+        case "google":
+          if (!key) throw new Error("Google Cloud requires an API key \u2014 add it in Settings");
+          return translateGoogle(text, sourceLang, targetLang, key);
+        case "claude":
+          if (!key) throw new Error("Claude requires an API key \u2014 add it in Settings");
+          return translateClaude(text, sourceLang, targetLang, key);
+        default:
+          return translateMyMemory(text, sourceLang, targetLang);
+      }
     }
 
     async function translateStrings(strings, sourceLang, targetLang) {
@@ -497,6 +582,21 @@
       };
       footerEl.textContent = "Powered by " + (providerNames[currentProvider] || currentProvider);
     }
+
+    providerSelect.onchange = () => {
+      currentProvider = providerSelect.value;
+      updateProviderUI();
+      parent.postMessage({
+        pluginMessage: { type: "save-settings", key: "provider", value: currentProvider }
+      }, "*");
+    };
+
+    apiKeyInput.onchange = () => {
+      apiKeys[currentProvider] = apiKeyInput.value;
+      parent.postMessage({
+        pluginMessage: { type: "save-settings", key: "apiKeys", value: apiKeys }
+      }, "*");
+    };
 
     // --- Init ---
     parent.postMessage({ pluginMessage: { type: "get-settings" } }, "*");
