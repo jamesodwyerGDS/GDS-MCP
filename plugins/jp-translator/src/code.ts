@@ -93,6 +93,122 @@ function getCjkFontFamily(targetLang: string): string | null {
   return CJK_FONT_MAP[targetLang] ?? null;
 }
 
+const RTL_LANGUAGES = new Set(["ar", "he"]);
+
+function isRtlLanguage(targetLang: string): boolean {
+  return RTL_LANGUAGES.has(targetLang);
+}
+
+interface RtlSnapshot {
+  rootId: string;
+  paddingLeft: number;
+  paddingRight: number;
+  primaryAxisAlignItems: string;
+  childOrder: string[];
+  textAlignments: Array<{ nodeId: string; alignment: string }>;
+}
+
+let rtlSnapshot: RtlSnapshot | null = null;
+
+function applyRtlToRoot(root: BaseNode, targetLang: string): void {
+  if (!isRtlLanguage(targetLang)) return;
+  if (!("layoutMode" in root)) return;
+
+  const frame = root as FrameNode;
+
+  // Capture RTL snapshot for revert
+  const textAlignments: Array<{ nodeId: string; alignment: string }> = [];
+  for (const child of frame.children) {
+    if (child.type === "TEXT") {
+      textAlignments.push({ nodeId: child.id, alignment: child.textAlignHorizontal });
+    }
+  }
+
+  rtlSnapshot = {
+    rootId: frame.id,
+    paddingLeft: frame.paddingLeft,
+    paddingRight: frame.paddingRight,
+    primaryAxisAlignItems: frame.layoutMode !== "NONE" ? frame.primaryAxisAlignItems : "MIN",
+    childOrder: frame.children.map((c) => c.id),
+    textAlignments,
+  };
+
+  // Swap padding left/right
+  if (frame.layoutMode !== "NONE") {
+    const tempPadding = frame.paddingLeft;
+    frame.paddingLeft = frame.paddingRight;
+    frame.paddingRight = tempPadding;
+  }
+
+  // Flip primary axis alignment on horizontal auto-layout
+  if (frame.layoutMode === "HORIZONTAL") {
+    if (frame.primaryAxisAlignItems === "MIN") {
+      frame.primaryAxisAlignItems = "MAX";
+    } else if (frame.primaryAxisAlignItems === "MAX") {
+      frame.primaryAxisAlignItems = "MIN";
+    }
+
+    // Reverse child order
+    const children = [...frame.children];
+    for (let i = children.length - 1; i >= 0; i--) {
+      frame.appendChild(children[i]);
+    }
+  }
+
+  // Flip text alignment on direct child text nodes
+  for (const child of frame.children) {
+    if (child.type === "TEXT") {
+      const textNode = child as TextNode;
+      if (textNode.textAlignHorizontal === "LEFT") {
+        textNode.textAlignHorizontal = "RIGHT";
+      } else if (textNode.textAlignHorizontal === "RIGHT") {
+        textNode.textAlignHorizontal = "LEFT";
+      }
+    }
+  }
+}
+
+function revertRtl(): void {
+  if (!rtlSnapshot) return;
+
+  const frame = figma.getNodeById(rtlSnapshot.rootId) as FrameNode;
+  if (!frame) {
+    rtlSnapshot = null;
+    return;
+  }
+
+  // Restore padding
+  if (frame.layoutMode !== "NONE") {
+    frame.paddingLeft = rtlSnapshot.paddingLeft;
+    frame.paddingRight = rtlSnapshot.paddingRight;
+  }
+
+  // Restore primary axis alignment
+  if (frame.layoutMode === "HORIZONTAL") {
+    frame.primaryAxisAlignItems = rtlSnapshot.primaryAxisAlignItems as "MIN" | "MAX" | "CENTER" | "SPACE_BETWEEN";
+
+    // Restore child order
+    const childMap = new Map<string, SceneNode>();
+    for (const child of frame.children) {
+      childMap.set(child.id, child);
+    }
+    for (const childId of rtlSnapshot.childOrder) {
+      const child = childMap.get(childId);
+      if (child) frame.appendChild(child);
+    }
+  }
+
+  // Restore text alignments
+  for (const entry of rtlSnapshot.textAlignments) {
+    const textNode = figma.getNodeById(entry.nodeId) as TextNode;
+    if (textNode) {
+      textNode.textAlignHorizontal = entry.alignment as "LEFT" | "CENTER" | "RIGHT" | "JUSTIFIED";
+    }
+  }
+
+  rtlSnapshot = null;
+}
+
 async function applyTranslations(
   textNodes: TextNodeInfo[],
   translations: string[],
@@ -218,6 +334,9 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
 
     await applyTranslations(textNodes, translations, targetLang);
 
+    const { root } = getTranslationScope();
+    applyRtlToRoot(root, targetLang);
+
     figma.ui.postMessage({ type: "snapshot-ready" });
     figma.ui.postMessage({
       type: "done",
@@ -248,6 +367,8 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
       node.characters = entry.originalText;
       node.fontName = entry.originalFontName;
     }
+
+    revertRtl();
 
     undoSnapshot = [];
     figma.ui.postMessage({ type: "reverted" });

@@ -4,5 +4,14 @@
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
-  "editorType": ["figma"]
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.mymemory.translated.net",
+      "https://api-free.deepl.com",
+      "https://translation.googleapis.com",
+      "https://api.anthropic.com"
+    ],
+    "reasoning": "Translation API calls to MyMemory, DeepL, Google Cloud Translation, and Claude"
+  }
 }
