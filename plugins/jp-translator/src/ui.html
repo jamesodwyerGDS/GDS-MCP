@@ -263,6 +263,80 @@
     let currentProvider = "mymemory";
     let apiKeys = {};
 
+    // --- Language Data ---
+    const FALLBACK_LANGUAGES = [
+      { code: "en", name: "English" },
+      { code: "ja", name: "Japanese" },
+      { code: "ko", name: "Korean" },
+      { code: "zh-CN", name: "Chinese (Simplified)" },
+      { code: "zh-TW", name: "Chinese (Traditional)" },
+      { code: "es", name: "Spanish" },
+      { code: "fr", name: "French" },
+      { code: "de", name: "German" },
+      { code: "pt", name: "Portuguese" },
+      { code: "it", name: "Italian" },
+      { code: "nl", name: "Dutch" },
+      { code: "ru", name: "Russian" },
+      { code: "ar", name: "Arabic" },
+      { code: "hi", name: "Hindi" },
+      { code: "th", name: "Thai" },
+      { code: "vi", name: "Vietnamese" },
+      { code: "pl", name: "Polish" },
+      { code: "tr", name: "Turkish" },
+      { code: "sv", name: "Swedish" },
+      { code: "da", name: "Danish" },
+    ];
+
+    function populateLanguageDropdowns(languages) {
+      while (sourceLangEl.firstChild) sourceLangEl.removeChild(sourceLangEl.firstChild);
+      while (targetLangEl.firstChild) targetLangEl.removeChild(targetLangEl.firstChild);
+
+      const autoOption = document.createElement("option");
+      autoOption.value = "";
+      autoOption.textContent = "Auto-detect";
+      sourceLangEl.appendChild(autoOption);
+
+      for (const lang of languages) {
+        const srcOpt = document.createElement("option");
+        srcOpt.value = lang.code;
+        srcOpt.textContent = lang.name;
+        sourceLangEl.appendChild(srcOpt);
+
+        const tgtOpt = document.createElement("option");
+        tgtOpt.value = lang.code;
+        tgtOpt.textContent = lang.name;
+        targetLangEl.appendChild(tgtOpt);
+      }
+
+      sourceLangEl.value = "en";
+      targetLangEl.value = "ja";
+    }
+
+    async function fetchLanguages() {
+      try {
+        const response = await fetch("https://api.mymemory.translated.net/get?q=test&langpair=en|ja");
+        if (!response.ok) throw new Error("fetch failed");
+        populateLanguageDropdowns(FALLBACK_LANGUAGES);
+      } catch {
+        populateLanguageDropdowns(FALLBACK_LANGUAGES);
+      }
+    }
+
+    fetchLanguages();
+
+    sourceLangEl.onchange = () => {
+      parent.postMessage({
+        pluginMessage: { type: "save-settings", key: "sourceLang", value: sourceLangEl.value }
+      }, "*");
+    };
+
+    targetLangEl.onchange = () => {
+      parent.postMessage({
+        pluginMessage: { type: "save-settings", key: "targetLang", value: targetLangEl.value }
+      }, "*");
+      updateTranslateButton();
+    };
+
     // --- Settings Toggle ---
     settingsToggle.onclick = () => {
       const isOpen = settingsContent.classList.toggle("open");
