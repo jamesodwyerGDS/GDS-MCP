@@ -81,52 +81,85 @@ function mapWeightToNotoStyle(style: string): string {
   return WEIGHT_MAP[weight] ?? "Regular";
 }
 
+const CJK_FONT_MAP: Record<string, string> = {
+  ja: "Noto Sans JP",
+  ko: "Noto Sans KR",
+  "zh-CN": "Noto Sans SC",
+  "zh-TW": "Noto Sans TC",
+};
+
+function getCjkFontFamily(targetLang: string): string | null {
+  return CJK_FONT_MAP[targetLang] ?? null;
+}
+
 async function applyTranslations(
   textNodes: TextNodeInfo[],
-  translations: string[]
+  translations: string[],
+  targetLang: string
 ): Promise<void> {
-  const stylesNeeded = new Set<string>();
-  for (const nodeInfo of textNodes) {
-    const notoStyle = mapWeightToNotoStyle(nodeInfo.fontName.style);
-    stylesNeeded.add(notoStyle);
-  }
+  const cjkFont = getCjkFontFamily(targetLang);
 
-  const loadedStyles = new Set<string>();
-  for (const style of stylesNeeded) {
-    try {
-      await figma.loadFontAsync({ family: "Noto Sans JP", style });
-      loadedStyles.add(style);
-    } catch {
-      console.warn(`Failed to load Noto Sans JP ${style}, will fall back to Regular`);
-    }
-  }
-
-  if (!loadedStyles.has("Regular")) {
-    await figma.loadFontAsync({ family: "Noto Sans JP", style: "Regular" });
-    loadedStyles.add("Regular");
-  }
-
-  for (let i = 0; i < textNodes.length; i++) {
-    const nodeInfo = textNodes[i];
-    const translation = translations[i];
-    if (!translation) continue;
-
-    const node = figma.getNodeById(nodeInfo.id) as TextNode;
-    if (!node) continue;
-
-    try {
-      await figma.loadFontAsync(nodeInfo.fontName);
-    } catch {
-      continue;
+  if (cjkFont) {
+    const stylesNeeded = new Set<string>();
+    for (const nodeInfo of textNodes) {
+      const notoStyle = mapWeightToNotoStyle(nodeInfo.fontName.style);
+      stylesNeeded.add(notoStyle);
     }
 
-    let targetStyle = mapWeightToNotoStyle(nodeInfo.fontName.style);
-    if (!loadedStyles.has(targetStyle)) {
-      targetStyle = "Regular";
+    const loadedStyles = new Set<string>();
+    for (const style of stylesNeeded) {
+      try {
+        await figma.loadFontAsync({ family: cjkFont, style });
+        loadedStyles.add(style);
+      } catch {
+        console.warn(`Failed to load ${cjkFont} ${style}, will fall back to Regular`);
+      }
     }
 
-    node.characters = translation;
-    node.fontName = { family: "Noto Sans JP", style: targetStyle };
+    if (!loadedStyles.has("Regular")) {
+      await figma.loadFontAsync({ family: cjkFont, style: "Regular" });
+      loadedStyles.add("Regular");
+    }
+
+    for (let i = 0; i < textNodes.length; i++) {
+      const nodeInfo = textNodes[i];
+      const translation = translations[i];
+      if (!translation) continue;
+
+      const node = figma.getNodeById(nodeInfo.id) as TextNode;
+      if (!node) continue;
+
+      try {
+        await figma.loadFontAsync(nodeInfo.fontName);
+      } catch {
+        continue;
+      }
+
+      let targetStyle = mapWeightToNotoStyle(nodeInfo.fontName.style);
+      if (!loadedStyles.has(targetStyle)) {
+        targetStyle = "Regular";
+      }
+
+      node.characters = translation;
+      node.fontName = { family: cjkFont, style: targetStyle };
+    }
+  } else {
+    for (let i = 0; i < textNodes.length; i++) {
+      const nodeInfo = textNodes[i];
+      const translation = translations[i];
+      if (!translation) continue;
+
+      const node = figma.getNodeById(nodeInfo.id) as TextNode;
+      if (!node) continue;
+
+      try {
+        await figma.loadFontAsync(nodeInfo.fontName);
+      } catch {
+        continue;
+      }
+
+      node.characters = translation;
+    }
   }
 }
 
@@ -170,6 +203,7 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
 
   if (msg.type === "translate-result") {
     const translations = msg.translations as string[];
+    const targetLang = (msg.targetLang as string) ?? "ja";
     const { root } = getTranslationScope();
     const textNodes = collectTextNodes(root);
 
@@ -179,7 +213,7 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
       originalFontName: nodeInfo.fontName,
     }));
 
-    await applyTranslations(textNodes, translations);
+    await applyTranslations(textNodes, translations, targetLang);
 
     figma.ui.postMessage({ type: "snapshot-ready" });
     figma.ui.postMessage({
