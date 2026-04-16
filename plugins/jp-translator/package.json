@@ -1,7 +1,7 @@
 {
   "name": "jp-translator",
   "version": "0.1.0",
-  "description": "Figma plugin to translate GDS component text to Japanese",
+  "description": "Figma plugin to translate text layers with multi-language and multi-provider support",
   "scripts": {
     "build": "node build.js",
     "watch": "node build.js --watch"
