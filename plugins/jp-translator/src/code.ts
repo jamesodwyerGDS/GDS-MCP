@@ -6,6 +6,14 @@ interface TextNodeInfo {
   fontName: FontName;
 }
 
+interface SnapshotEntry {
+  nodeId: string;
+  originalText: string;
+  originalFontName: FontName;
+}
+
+let undoSnapshot: SnapshotEntry[] = [];
+
 function collectTextNodes(root: BaseNode): TextNodeInfo[] {
   const textNodes: TextNodeInfo[] = [];
 
@@ -153,12 +161,47 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
     const { root } = getTranslationScope();
     const textNodes = collectTextNodes(root);
 
+    undoSnapshot = textNodes.map((nodeInfo) => ({
+      nodeId: nodeInfo.id,
+      originalText: nodeInfo.characters,
+      originalFontName: nodeInfo.fontName,
+    }));
+
     await applyTranslations(textNodes, translations);
 
+    figma.ui.postMessage({ type: "snapshot-ready" });
     figma.ui.postMessage({
       type: "done",
       count: translations.length,
     });
+  }
+
+  if (msg.type === "revert") {
+    if (undoSnapshot.length === 0) {
+      figma.ui.postMessage({ type: "error", message: "No snapshot to revert" });
+      return;
+    }
+
+    for (const entry of undoSnapshot) {
+      const node = figma.getNodeById(entry.nodeId) as TextNode;
+      if (!node) continue;
+
+      try {
+        const currentFont = node.fontName === figma.mixed
+          ? node.getRangeFontName(0, 1) as FontName
+          : node.fontName;
+        await figma.loadFontAsync(currentFont);
+        await figma.loadFontAsync(entry.originalFontName);
+      } catch {
+        continue;
+      }
+
+      node.characters = entry.originalText;
+      node.fontName = entry.originalFontName;
+    }
+
+    undoSnapshot = [];
+    figma.ui.postMessage({ type: "reverted" });
   }
 
   if (msg.type === "get-settings") {
