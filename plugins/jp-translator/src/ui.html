@@ -14,17 +14,36 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
     h3 {
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
     .section {
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+    .lang-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .lang-row select {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      background: white;
+    }
+    .lang-row .arrow {
+      font-size: 14px;
+      color: #999;
+      flex-shrink: 0;
     }
     button {
       padding: 6px 12px;
@@ -48,6 +67,23 @@
     .btn-primary:hover:not(:disabled) {
       background: #0d8ce0;
     }
+    .btn-primary.cancel {
+      background: #e74c3c;
+    }
+    .btn-primary.cancel:hover:not(:disabled) {
+      background: #c0392b;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #18A0FB;
+      color: #18A0FB;
+      width: 100%;
+      padding: 8px;
+      font-size: 12px;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #f0f8ff;
+    }
     .scope {
       padding: 8px;
       background: #f5f5f5;
@@ -61,133 +97,336 @@
       font-size: 12px;
       min-height: 20px;
     }
-    .status.error {
-      background: #FEE;
-      color: #C00;
+    .status.error { background: #FEE; color: #C00; }
+    .status.success { background: #EFE; color: #060; }
+    .status.progress { background: #EEF; color: #006; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #555;
     }
-    .status.success {
-      background: #EFE;
-      color: #060;
+    .checkbox-row input[type="checkbox"] {
+      margin: 0;
     }
-    .status.progress {
-      background: #EEF;
-      color: #006;
+    .settings-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #666;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font-weight: 500;
+    }
+    .settings-toggle:hover {
+      color: #333;
+    }
+    .settings-toggle .chevron {
+      transition: transform 0.2s;
+      font-size: 10px;
+    }
+    .settings-toggle .chevron.open {
+      transform: rotate(90deg);
+    }
+    .settings-content {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+    .settings-content.open {
+      display: flex;
+    }
+    .settings-content label {
+      font-size: 11px;
+      color: #666;
+      font-weight: 500;
+    }
+    .settings-content select,
+    .settings-content input {
+      padding: 6px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+    }
+    .api-key-row {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .api-key-row.visible {
+      display: flex;
+    }
+    .api-key-hint {
+      font-size: 10px;
+      color: #999;
     }
     .info {
       font-size: 11px;
       color: #999;
+      text-align: center;
     }
   </style>
 </head>
 <body>
+  <!-- Scope -->
   <div class="section">
     <h3>Scope</h3>
     <div class="scope" id="scope">Scope: Entire page</div>
   </div>
 
+  <!-- Language Selection -->
+  <div class="section">
+    <h3>Language</h3>
+    <div class="lang-row">
+      <select id="sourceLang"></select>
+      <span class="arrow">&rarr;</span>
+      <select id="targetLang"></select>
+    </div>
+  </div>
+
+  <!-- Translate / Cancel Button -->
   <div class="section">
     <button class="btn-primary" id="translateBtn">Translate to Japanese</button>
   </div>
 
+  <!-- Status -->
   <div class="status" id="status"></div>
 
-  <div class="info">Powered by MyMemory Translation API (free, no key required)</div>
+  <!-- Duplicate Checkbox -->
+  <label class="checkbox-row">
+    <input type="checkbox" id="duplicateCheck" checked />
+    Duplicate before translating
+  </label>
+
+  <!-- Revert Button -->
+  <div class="section">
+    <button class="btn-secondary" id="revertBtn" disabled>Revert to Original</button>
+  </div>
+
+  <!-- Settings (Collapsible) -->
+  <div class="section">
+    <button class="settings-toggle" id="settingsToggle">
+      <span class="chevron" id="settingsChevron">&#9654;</span>
+      Settings
+    </button>
+    <div class="settings-content" id="settingsContent">
+      <div>
+        <label for="providerSelect">Translation Provider</label>
+        <select id="providerSelect">
+          <option value="mymemory">MyMemory (Free)</option>
+          <option value="deepl">DeepL</option>
+          <option value="google">Google Cloud Translation</option>
+          <option value="claude">Claude</option>
+        </select>
+      </div>
+      <div class="api-key-row" id="apiKeyRow">
+        <label for="apiKeyInput">API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="Enter API key..." />
+        <span class="api-key-hint" id="apiKeyHint">Required for this provider</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="info" id="footer">Powered by MyMemory Translation API</div>
 
   <script>
+    // --- Element References ---
     const scopeEl = document.getElementById("scope");
+    const sourceLangEl = document.getElementById("sourceLang");
+    const targetLangEl = document.getElementById("targetLang");
     const translateBtn = document.getElementById("translateBtn");
     const statusEl = document.getElementById("status");
+    const duplicateCheck = document.getElementById("duplicateCheck");
+    const revertBtn = document.getElementById("revertBtn");
+    const settingsToggle = document.getElementById("settingsToggle");
+    const settingsChevron = document.getElementById("settingsChevron");
+    const settingsContent = document.getElementById("settingsContent");
+    const providerSelect = document.getElementById("providerSelect");
+    const apiKeyRow = document.getElementById("apiKeyRow");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const apiKeyHint = document.getElementById("apiKeyHint");
+    const footerEl = document.getElementById("footer");
 
-    // --- Translation ---
+    // --- State ---
+    let isTranslating = false;
+    let cancelRequested = false;
+    let currentProvider = "mymemory";
+    let apiKeys = {};
 
-    translateBtn.onclick = () => {
-      setStatus("progress", "Collecting text layers...");
-      translateBtn.disabled = true;
-      parent.postMessage({ pluginMessage: { type: "translate" } }, "*");
+    // --- Settings Toggle ---
+    settingsToggle.onclick = () => {
+      const isOpen = settingsContent.classList.toggle("open");
+      settingsChevron.classList.toggle("open", isOpen);
     };
 
-    // --- MyMemory Translation API ---
+    // --- Helpers ---
+    function setStatus(type, message) {
+      statusEl.className = "status " + type;
+      statusEl.textContent = message;
+    }
 
-    async function translateString(text) {
+    function updateTranslateButton() {
+      if (isTranslating) {
+        translateBtn.textContent = "Cancel";
+        translateBtn.classList.add("cancel");
+      } else {
+        const targetOption = targetLangEl.options[targetLangEl.selectedIndex];
+        const targetName = targetOption ? targetOption.textContent : "Japanese";
+        translateBtn.textContent = "Translate to " + targetName;
+        translateBtn.classList.remove("cancel");
+      }
+    }
+
+    // --- Translate Button ---
+    translateBtn.onclick = () => {
+      if (isTranslating) {
+        cancelRequested = true;
+        setStatus("progress", "Cancelling...");
+        return;
+      }
+      setStatus("progress", "Collecting text layers...");
+      isTranslating = true;
+      cancelRequested = false;
+      updateTranslateButton();
+      parent.postMessage({
+        pluginMessage: {
+          type: "translate",
+          sourceLang: sourceLangEl.value,
+          targetLang: targetLangEl.value,
+          provider: currentProvider,
+          duplicate: duplicateCheck.checked,
+        }
+      }, "*");
+    };
+
+    // --- Revert Button ---
+    revertBtn.onclick = () => {
+      parent.postMessage({ pluginMessage: { type: "revert" } }, "*");
+      setStatus("progress", "Reverting...");
+      revertBtn.disabled = true;
+    };
+
+    // --- Translation (placeholder — wired in later tasks) ---
+    async function translateString(text, sourceLang, targetLang) {
+      const langPair = (sourceLang || "en") + "|" + targetLang;
       const encodedText = encodeURIComponent(text);
       const response = await fetch(
-        "https://api.mymemory.translated.net/get?q=" + encodedText + "&langpair=en|ja"
+        "https://api.mymemory.translated.net/get?q=" + encodedText + "&langpair=" + langPair
       );
-
       if (!response.ok) {
         throw new Error("Translation API error (" + response.status + ")");
       }
-
       const data = await response.json();
-
       if (data.responseStatus !== 200) {
         throw new Error("Translation failed: " + (data.responseDetails || "Unknown error"));
       }
-
       return data.responseData.translatedText;
     }
 
-    async function translateStrings(strings) {
-      const translations = [];
-      for (let i = 0; i < strings.length; i++) {
-        setStatus(
-          "progress",
-          "Translating " + (i + 1) + "/" + strings.length + "..."
-        );
-        const translation = await translateString(strings[i]);
+    async function translateStrings(strings, sourceLang, targetLang) {
+      var translations = [];
+      for (var i = 0; i < strings.length; i++) {
+        setStatus("progress", "Translating " + (i + 1) + "/" + strings.length + "...");
+        var translation = await translateString(strings[i], sourceLang, targetLang);
         translations.push(translation);
       }
       return translations;
     }
 
     // --- Message Handling ---
-
     window.onmessage = async (event) => {
       const msg = event.data.pluginMessage;
       if (!msg) return;
 
       if (msg.type === "scope-info") {
-        if (msg.scopeName === "Entire page") {
-          scopeEl.textContent = "Scope: Entire page";
-        } else {
-          scopeEl.textContent = "Selection: " + msg.scopeName;
-        }
+        scopeEl.textContent = msg.scopeName === "Entire page"
+          ? "Scope: Entire page"
+          : "Selection: " + msg.scopeName;
       }
 
       if (msg.type === "translate-request") {
-        setStatus(
-          "progress",
-          "Translating " + msg.nodeCount + " text layers..."
-        );
+        setStatus("progress", "Translating " + msg.nodeCount + " text layers...");
         try {
-          const translations = await translateStrings(msg.strings);
-
+          const translations = await translateStrings(
+            msg.strings,
+            sourceLangEl.value,
+            targetLangEl.value
+          );
           setStatus("progress", "Applying translations...");
           parent.postMessage(
-            { pluginMessage: { type: "translate-result", translations } },
+            { pluginMessage: { type: "translate-result", translations, targetLang: targetLangEl.value } },
             "*"
           );
         } catch (err) {
           setStatus("error", err.message);
-          translateBtn.disabled = false;
+          isTranslating = false;
+          updateTranslateButton();
         }
       }
 
       if (msg.type === "done") {
         setStatus("success", "Done — " + msg.count + " layers translated");
-        translateBtn.disabled = false;
+        isTranslating = false;
+        updateTranslateButton();
+      }
+
+      if (msg.type === "snapshot-ready") {
+        revertBtn.disabled = false;
+      }
+
+      if (msg.type === "reverted") {
+        setStatus("success", "Reverted to original text");
+        revertBtn.disabled = true;
       }
 
       if (msg.type === "error") {
         setStatus("error", msg.message);
-        translateBtn.disabled = false;
+        isTranslating = false;
+        updateTranslateButton();
+      }
+
+      if (msg.type === "settings") {
+        if (msg.sourceLang) sourceLangEl.value = msg.sourceLang;
+        if (msg.targetLang) targetLangEl.value = msg.targetLang;
+        providerSelect.value = msg.provider;
+        currentProvider = msg.provider;
+        apiKeys = msg.apiKeys || {};
+        updateProviderUI();
+        updateTranslateButton();
       }
     };
 
-    function setStatus(type, message) {
-      statusEl.className = "status " + type;
-      statusEl.textContent = message;
+    // --- Provider UI (placeholder — wired in later tasks) ---
+    function updateProviderUI() {
+      const needsKey = currentProvider !== "mymemory";
+      apiKeyRow.classList.toggle("visible", needsKey);
+      if (needsKey && apiKeys[currentProvider]) {
+        apiKeyInput.value = apiKeys[currentProvider];
+      } else {
+        apiKeyInput.value = "";
+      }
+      const providerNames = {
+        mymemory: "MyMemory Translation API",
+        deepl: "DeepL",
+        google: "Google Cloud Translation",
+        claude: "Claude",
+      };
+      footerEl.textContent = "Powered by " + (providerNames[currentProvider] || currentProvider);
     }
+
+    // --- Init ---
+    parent.postMessage({ pluginMessage: { type: "get-settings" } }, "*");
+    updateTranslateButton();
   </script>
 </body>
 </html>
