@@ -161,4 +161,23 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
     });
   }
 
+  if (msg.type === "get-settings") {
+    const sourceLang = await figma.clientStorage.getAsync("sourceLang") ?? "en";
+    const targetLang = await figma.clientStorage.getAsync("targetLang") ?? "ja";
+    const provider = await figma.clientStorage.getAsync("provider") ?? "mymemory";
+    const apiKeys = await figma.clientStorage.getAsync("apiKeys") ?? {};
+    figma.ui.postMessage({
+      type: "settings",
+      sourceLang,
+      targetLang,
+      provider,
+      apiKeys,
+    });
+  }
+
+  if (msg.type === "save-settings") {
+    const { key, value } = msg as { type: string; key: string; value: unknown };
+    await figma.clientStorage.setAsync(key, value);
+  }
+
 };
