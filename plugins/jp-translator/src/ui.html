@@ -312,17 +312,7 @@
       targetLangEl.value = "ja";
     }
 
-    async function fetchLanguages() {
-      try {
-        const response = await fetch("https://api.mymemory.translated.net/get?q=test&langpair=en|ja");
-        if (!response.ok) throw new Error("fetch failed");
-        populateLanguageDropdowns(FALLBACK_LANGUAGES);
-      } catch {
-        populateLanguageDropdowns(FALLBACK_LANGUAGES);
-      }
-    }
-
-    fetchLanguages();
+    populateLanguageDropdowns(FALLBACK_LANGUAGES);
 
     sourceLangEl.onchange = () => {
       parent.postMessage({
@@ -411,8 +401,9 @@
     async function translateDeepL(text, sourceLang, targetLang, apiKey) {
       const body = new URLSearchParams();
       body.append("text", text);
-      body.append("target_lang", targetLang.toUpperCase().replace("-", ""));
-      if (sourceLang) body.append("source_lang", sourceLang.toUpperCase());
+      var deepLLangMap = { "zh-CN": "ZH", "zh-TW": "ZH" };
+      body.append("target_lang", deepLLangMap[targetLang] || targetLang.toUpperCase().split("-")[0]);
+      if (sourceLang) body.append("source_lang", deepLLangMap[sourceLang] || sourceLang.toUpperCase().split("-")[0]);
 
       const response = await fetch("https://api-free.deepl.com/v2/translate", {
         method: "POST",
@@ -659,7 +650,7 @@
       }
     };
 
-    // --- Provider UI (placeholder — wired in later tasks) ---
+    // --- Provider UI ---
     function updateProviderUI() {
       const needsKey = currentProvider !== "mymemory";
       apiKeyRow.classList.toggle("visible", needsKey);

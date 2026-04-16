@@ -13,6 +13,7 @@ interface SnapshotEntry {
 }
 
 let undoSnapshot: SnapshotEntry[] = [];
+let pendingTextNodes: TextNodeInfo[] = [];
 
 function collectTextNodes(root: BaseNode): TextNodeInfo[] {
   const textNodes: TextNodeInfo[] = [];
@@ -177,6 +178,8 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
       return;
     }
 
+    pendingTextNodes = textNodes;
+
     if (duplicate) {
       if (root.type === "PAGE") {
         const clonedPage = root.clone();
@@ -204,8 +207,8 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
   if (msg.type === "translate-result") {
     const translations = msg.translations as string[];
     const targetLang = (msg.targetLang as string) ?? "ja";
-    const { root } = getTranslationScope();
-    const textNodes = collectTextNodes(root);
+    const textNodes = pendingTextNodes;
+    pendingTextNodes = [];
 
     undoSnapshot = textNodes.map((nodeInfo) => ({
       nodeId: nodeInfo.id,
