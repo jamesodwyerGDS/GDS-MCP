@@ -132,6 +132,7 @@ async function applyTranslations(
 
 figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
   if (msg.type === "translate") {
+    const duplicate = (msg.duplicate as boolean) ?? true;
     const { root, scopeName } = getTranslationScope();
     const textNodes = collectTextNodes(root);
 
@@ -143,10 +144,21 @@ figma.ui.onmessage = async (msg: { type: string; [key: string]: unknown }) => {
       return;
     }
 
-    figma.ui.postMessage({
-      type: "scope-info",
-      scopeName,
-    });
+    if (duplicate) {
+      if (root.type === "PAGE") {
+        const clonedPage = root.clone();
+        clonedPage.name = root.name + " (Original)";
+      } else if ("clone" in root) {
+        const clonedNode = (root as SceneNode).clone();
+        clonedNode.name = (root as SceneNode).name + " (Original)";
+        if ("x" in clonedNode && "x" in root) {
+          const sceneRoot = root as SceneNode & { x: number; width: number };
+          (clonedNode as SceneNode & { x: number }).x = sceneRoot.x + sceneRoot.width + 100;
+        }
+      }
+    }
+
+    figma.ui.postMessage({ type: "scope-info", scopeName });
 
     const strings = textNodes.map((n) => n.characters);
     figma.ui.postMessage({
