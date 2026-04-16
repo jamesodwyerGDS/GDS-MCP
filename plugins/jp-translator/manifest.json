@@ -1,5 +1,5 @@
 {
-  "name": "Translator",
+  "name": "GDS Translator",
   "id": "jp-translator-dev",
   "api": "1.0.0",
   "main": "dist/code.js",

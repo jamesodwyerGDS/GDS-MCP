@@ -174,9 +174,40 @@
       color: #999;
       text-align: center;
     }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .header-logo {
+      width: 32px;
+      height: 28px;
+      background: #024DDF;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 11px;
+      flex-shrink: 0;
+      letter-spacing: -0.3px;
+    }
+    .header-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
   </style>
 </head>
 <body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">GDS</div>
+    <span class="header-title">GDS Translator</span>
+  </div>
+
   <!-- Scope -->
   <div class="section">
     <h3>Scope</h3>

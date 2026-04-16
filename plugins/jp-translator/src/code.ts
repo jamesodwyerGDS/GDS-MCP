@@ -1,4 +1,4 @@
-figma.showUI(__html__, { width: 320, height: 480 });
+figma.showUI(__html__, { width: 380, height: 500 });
 
 interface TextNodeInfo {
   id: string;
