@@ -109,6 +109,15 @@ code{font-family:var(--mono)}
 .boise{font-size:16px;line-height:24px;letter-spacing:.32px}
 .fiji{font-size:18px;line-height:26px;letter-spacing:.36px}
 .snowdon{font-size:12px;line-height:16px;letter-spacing:.6px}
+
+/* display heading — Beta component (custom style, outside the type ramp) */
+.dh-stage{background:#121212;border-radius:8px;padding:36px 28px;margin-top:4px;overflow:hidden}
+.dh{font-family:var(--ff);font-weight:900;color:#fff;line-height:1;margin:0;
+    text-transform:uppercase;text-decoration:underline;
+    text-decoration-color:#024DDF;text-decoration-thickness:19%;
+    text-underline-offset:.02em;text-decoration-skip-ink:none;
+    font-size:56px;letter-spacing:-1.68px}
+@media(min-width:768px){.dh{font-size:96px;letter-spacing:-2.88px}}
 </style>
 </head>
 <body>
@@ -199,6 +208,19 @@ code{font-family:var(--mono)}
     <div class="trow"><div class="tmeta"><span class="tok">snowdon</span><span class="val">12px · 600</span><span class="tuse">Small text, badge labels</span></div><span class="samp w6 up snowdon">Snowdon label</span></div>
 
     <p class="note">Font family <strong>Averta</strong> (inherited via <code>ThemeProvider</code>). Display specs read <code>mobile size/line-height → desktop size/line-height · letter-spacing</code>; single values are size-invariant across the <code>768px</code> breakpoint. <code>snowdon</code> line-height is not yet confirmed against source (drawn from the badge doc + <code>fontSizes.centi</code>).</p>
+
+    <p class="grp">Display Heading <span class="dep" style="vertical-align:middle">beta component</span></p>
+    <p class="sub" style="margin-bottom:12px">A high-impact headline <strong>component</strong> — not a type-ramp token — for page headers, artist names and tour titles. It pairs <strong>Averta Black</strong> with a Neptune "stage" underline. The sample below shows the desktop Large size; resize past <code>768px</code> to see it scale.</p>
+    <div class="dh-stage"><p class="dh">The River Tour</p></div>
+    <table>
+      <thead><tr><th>Size</th><th>Desktop</th><th>Mobile</th><th>Tracking (desktop)</th><th>Line height</th></tr></thead>
+      <tbody>
+        <tr><td>Large</td><td class="m">96px</td><td class="m">40px</td><td class="m">-2.88px</td><td class="m">1</td></tr>
+        <tr><td>Medium</td><td class="m">56px</td><td class="m">32px</td><td class="m">-1.68px</td><td class="m">1</td></tr>
+        <tr><td>Small</td><td class="m">40px</td><td class="m">32px</td><td class="m">-1.2px</td><td class="m">1</td></tr>
+      </tbody>
+    </table>
+    <p class="note"><strong>Beta.</strong> The custom text style is <strong>deliberately outside the GDS type ramp</strong> and must not be used standalone — only via the <code>DisplayHeading</code> component. Text: <code>Spotlight</code> on dark (<code>inverse=true</code>, default) or <code>Cosmos</code> on light; stage underline is always <code>Neptune</code> at 19% thickness. Use uppercase by default; keep to 40–70 chars and at most two lines. Desktop/Mobile sizes (96/56/40 · 40/32/32px) are raw values, not yet mapped to named type tokens.</p>
   </section>
 
   <!-- SPACING -->
