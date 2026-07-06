@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDS Foundations</title>
+<style>
+/* GDS foundations — values sourced verbatim from the GDS MCP (gds-docs), 2026-07-06.
+   Self-contained, no dependencies, no JS. Companion to gds-typography.html. */
+:root{
+  --ff:"Averta",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,monospace;
+  --ink:#1a1a1a; --muted:#6b6b6b; --faint:#8a8a8a;
+  --line:#e5e5e5; --hair:#f0f0f0; --brand:#0057ff;
+  /* elevation — exact box-shadows */
+  --level-1:0px 1px 4px 0px rgba(18,18,18,.15);
+  --level-2:0px 2px 8px 0px rgba(18,18,18,.15);
+  --level-3:0px 3px 12px 0px rgba(18,18,18,.18);
+  --level-4:0px 8px 20px 0px rgba(18,18,18,.35);
+}
+*{box-sizing:border-box}
+body{font-family:var(--ff);color:var(--ink);background:#fff;margin:0;-webkit-font-smoothing:antialiased}
+.page{max-width:960px;margin:0 auto;padding:56px 24px 96px}
+header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:16px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:700;color:var(--brand);margin:0 0 6px}
+h1{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+.lede{font-size:17px;color:var(--muted);margin:0;max-width:62ch}
+
+/* section scaffolding */
+.sec{margin-top:56px}
+h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:0 0 4px}
+.sub{font-size:14px;color:var(--muted);margin:0 0 20px;max-width:62ch}
+.grp{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tok{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--brand)}
+.val{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.dep{font-family:var(--mono);font-size:10px;font-weight:700;color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:4px;padding:1px 6px;text-transform:uppercase;letter-spacing:.04em}
+
+/* colour swatches */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sw{border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.sw .chip{height:72px}
+.sw .cap{padding:10px 12px}
+.sw .name{font-size:13px;font-weight:700;margin:0 0 2px}
+.sw .hex{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppercase}
+
+/* spacing bars */
+.sp{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.sp:last-child{border-bottom:none}
+.sp .lbl{flex:0 0 190px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sp .bar{height:16px;background:var(--brand);border-radius:2px}
+
+/* radius boxes */
+.radii{display:flex;flex-wrap:wrap;gap:24px}
+.rad{text-align:center}
+.rad .box{width:88px;height:64px;background:#eef2ff;border:2px solid var(--brand)}
+.rad .name{margin-top:10px}
+
+/* elevation cards */
+.elevs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:28px;padding:8px 0 12px}
+.elev{text-align:center}
+.elev .card{height:96px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.elev .l0{border:1px dashed var(--line)}
+.elev .l1{box-shadow:var(--level-1)}
+.elev .l2{box-shadow:var(--level-2)}
+.elev .l3{box-shadow:var(--level-3)}
+.elev .l4{box-shadow:var(--level-4)}
+.elev .name{margin-top:14px}
+
+/* tables (grid) */
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--hair)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line)}
+td.m{font-family:var(--mono);font-size:12px}
+.note{font-size:13px;color:var(--muted);background:#f6f6f6;border-left:3px solid var(--brand);padding:10px 14px;border-radius:0 6px 6px 0;margin-top:16px}
+
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);line-height:1.7}
+footer a{color:var(--brand);text-decoration:none}
+code{font-family:var(--mono)}
+
+/* typography — exact token values from GDS MCP (gds-docs). Mobile = base; desktop = >=768px. */
+:root{
+  --t-mauna:44px;       --t-mauna-lh:44px;       --t-mauna-ls:2.2px;
+  --t-everest:32px;     --t-everest-lh:32px;     --t-everest-ls:1.6px;
+  --t-kilimanjaro:24px; --t-kilimanjaro-lh:26px; --t-kilimanjaro-ls:1.2px;
+  --t-vinson:22px;      --t-vinson-lh:24px;      --t-vinson-ls:.44px;
+  --t-blanc:18px;       --t-blanc-lh:22px;       --t-blanc-ls:.36px;
+}
+@media(min-width:768px){:root{
+  --t-mauna:54px;       --t-mauna-lh:54px;       --t-mauna-ls:2.7px;
+  --t-everest:44px;     --t-everest-lh:44px;     --t-everest-ls:2.2px;
+  --t-kilimanjaro:32px; --t-kilimanjaro-lh:34px; --t-kilimanjaro-ls:1.6px;
+  --t-vinson:24px;      --t-vinson-lh:28px;      --t-vinson-ls:.48px;
+  --t-blanc:20px;       --t-blanc-lh:24px;       --t-blanc-ls:.4px;
+}}
+.trow{padding:16px 0;border-bottom:1px solid var(--hair)}
+.trow:last-child{border-bottom:none}
+.tmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;align-items:baseline}
+.tuse{font-size:12px;color:var(--faint)}
+.samp{display:block;font-family:var(--ff);color:var(--ink)}
+.samp.up{text-transform:uppercase}
+.samp.w7{font-weight:700} .samp.w6{font-weight:600} .samp.w4{font-weight:400}
+.mauna{font-size:var(--t-mauna);line-height:var(--t-mauna-lh);letter-spacing:var(--t-mauna-ls)}
+.everest{font-size:var(--t-everest);line-height:var(--t-everest-lh);letter-spacing:var(--t-everest-ls)}
+.kilimanjaro{font-size:var(--t-kilimanjaro);line-height:var(--t-kilimanjaro-lh);letter-spacing:var(--t-kilimanjaro-ls)}
+.vinson{font-size:var(--t-vinson);line-height:var(--t-vinson-lh);letter-spacing:var(--t-vinson-ls)}
+.blanc{font-size:var(--t-blanc);line-height:var(--t-blanc-lh);letter-spacing:var(--t-blanc-ls)}
+.matterhorn{font-size:28px;line-height:34px;letter-spacing:.56px}
+.rainier{font-size:16px;line-height:24px;letter-spacing:.32px}
+.boise{font-size:16px;line-height:24px;letter-spacing:.32px}
+.fiji{font-size:18px;line-height:26px;letter-spacing:.36px}
+.snowdon{font-size:12px;line-height:16px;letter-spacing:.6px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow">Global Design System</p>
+    <h1>Foundations</h1>
+    <p class="lede">The GDSM foundations — colour, typography, spacing, radius, elevation and grid. Every value below is live and exact, sourced from the GDS documentation MCP.</p>
+  </header>
+
+  <!-- COLOUR -->
+  <section class="sec">
+    <h2>Colour</h2>
+    <p class="sub">The full palette plus a modal overlay. Use only the defined tokens — no tints, gradients or new colours. Neptune is the primary brand colour; Earth drives transactional buttons; Mars is reserved for errors.</p>
+
+    <p class="grp">Primary</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#024DDF"></div><div class="cap"><p class="name">Neptune</p><span class="hex">#024DDF</span></div></div>
+      <div class="sw"><div class="chip" style="background:#2A55D9"></div><div class="cap"><p class="name">Neutron</p><span class="hex">#2A55D9</span></div></div>
+    </div>
+
+    <p class="grp">Secondary</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#121212"></div><div class="cap"><p class="name">Cosmos</p><span class="hex">#121212</span></div></div>
+      <div class="sw"><div class="chip" style="background:#646464"></div><div class="cap"><p class="name">Granite</p><span class="hex">#646464</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--hair)"></div><div class="cap"><p class="name">Spotlight</p><span class="hex">#FFFFFF</span></div></div>
+    </div>
+
+    <p class="grp">Tertiary</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#048851"></div><div class="cap"><p class="name">Earth</p><span class="hex">#048851</span></div></div>
+      <div class="sw"><div class="chip" style="background:#EB0000"></div><div class="cap"><p class="name">Mars</p><span class="hex">#EB0000</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FFB932"></div><div class="cap"><p class="name">Jupiter</p><span class="hex">#FFB932</span></div></div>
+      <div class="sw"><div class="chip" style="background:#A733FF"></div><div class="cap"><p class="name">Callisto</p><span class="hex">#A733FF</span></div></div>
+      <div class="sw"><div class="chip" style="background:#21FFF2"></div><div class="cap"><p class="name">Ganymede</p><span class="hex">#21FFF2</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FBFF2C"></div><div class="cap"><p class="name">Titan</p><span class="hex">#FBFF2C</span></div></div>
+    </div>
+
+    <p class="grp">Dark mode</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#3074FE"></div><div class="cap"><p class="name">Neptune Bright</p><span class="hex">#3074FE</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FF3838"></div><div class="cap"><p class="name">Mars Bright</p><span class="hex">#FF3838</span></div></div>
+      <div class="sw"><div class="chip" style="background:#BD66FF"></div><div class="cap"><p class="name">Callisto Bright</p><span class="hex">#BD66FF</span></div></div>
+    </div>
+
+    <p class="grp">Structural</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#949494"></div><div class="cap"><p class="name">Slate</p><span class="hex">#949494</span></div></div>
+      <div class="sw"><div class="chip" style="background:#BFBFBF"></div><div class="cap"><p class="name">Moonrock</p><span class="hex">#BFBFBF</span></div></div>
+      <div class="sw"><div class="chip" style="background:#D6D6D6"></div><div class="cap"><p class="name">Ammonite</p><span class="hex">#D6D6D6</span></div></div>
+      <div class="sw"><div class="chip" style="background:#EBEBEB"></div><div class="cap"><p class="name">Diatomite</p><span class="hex">#EBEBEB</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F6F6F6;border-bottom:1px solid var(--hair)"></div><div class="cap"><p class="name">Lunar</p><span class="hex">#F6F6F6</span></div></div>
+    </div>
+
+    <p class="grp">Inventory</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#D0006F"></div><div class="cap"><p class="name">Resale</p><span class="hex">#D0006F</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F36C0E"></div><div class="cap"><p class="name">Package</p><span class="hex">#F36C0E</span></div></div>
+    </div>
+
+    <p class="grp">Overlay</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:16px 16px;background-position:0 0,8px 8px;position:relative"><div style="position:absolute;inset:0;background:rgba(18,18,18,0.7)"></div></div><div class="cap"><p class="name">Cosmos 70</p><span class="hex">rgba(18,18,18,0.7)</span></div></div>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section class="sec">
+    <h2>Typography</h2>
+    <p class="sub">The Averta type system — display, section, body and label tiers. Sizes are named for mountains and peaks. Every sample renders at its exact token value; resize the window past <code>768px</code> to see the desktop scale.</p>
+
+    <p class="grp">Display · weight 700 · uppercase</p>
+    <div class="trow"><div class="tmeta"><span class="tok">mauna</span><span class="val">44/44 → 54/54 · 2.2→2.7px</span></div><span class="samp w7 up mauna">Mauna</span></div>
+    <div class="trow"><div class="tmeta"><span class="tok">everest</span><span class="val">32/32 → 44/44 · 1.6→2.2px</span></div><span class="samp w7 up everest">Everest</span></div>
+    <div class="trow"><div class="tmeta"><span class="tok">kilimanjaro</span><span class="val">24/26 → 32/34 · 1.2→1.6px</span></div><span class="samp w7 up kilimanjaro">Kilimanjaro</span></div>
+    <div class="trow"><div class="tmeta"><span class="tok">vinson</span><span class="val">22/24 → 24/28 · 0.44→0.48px</span></div><span class="samp w7 up vinson">Vinson</span></div>
+    <div class="trow"><div class="tmeta"><span class="tok">blanc</span><span class="val">18/22 → 20/24 · 0.36→0.4px</span></div><span class="samp w7 up blanc">Blanc</span></div>
+
+    <p class="grp">Section · weight 700 · title case</p>
+    <div class="trow"><div class="tmeta"><span class="tok">matterhorn</span><span class="val">28/34 · 0.56px</span><span class="tuse">Section headers</span></div><span class="samp w7 matterhorn">Matterhorn section heading</span></div>
+
+    <p class="grp">Body</p>
+    <div class="trow"><div class="tmeta"><span class="tok">fiji</span><span class="val">18/26 · 600 · 0.36px</span><span class="tuse">Subtopics, secondary headings</span></div><span class="samp w6 fiji">Fiji. The quick brown fox jumps over the lazy dog.</span></div>
+    <div class="trow"><div class="tmeta"><span class="tok">boise</span><span class="val">16/24 · 600 · 0.32px</span><span class="tuse">Emphasised body, labels</span></div><span class="samp w6 boise">Boise. The quick brown fox jumps over the lazy dog.</span></div>
+    <div class="trow"><div class="tmeta"><span class="tok">rainier</span><span class="val">16/24 · 400 · 0.32px</span><span class="tuse">Body text, paragraphs</span></div><span class="samp w4 rainier">Rainier. The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs.</span></div>
+
+    <p class="grp">Label · uppercase</p>
+    <div class="trow"><div class="tmeta"><span class="tok">snowdon</span><span class="val">12px · 600</span><span class="tuse">Small text, badge labels</span></div><span class="samp w6 up snowdon">Snowdon label</span></div>
+
+    <p class="note">Font family <strong>Averta</strong> (inherited via <code>ThemeProvider</code>). Display specs read <code>mobile size/line-height → desktop size/line-height · letter-spacing</code>; single values are size-invariant across the <code>768px</code> breakpoint. <code>snowdon</code> line-height is not yet confirmed against source (drawn from the badge doc + <code>fontSizes.centi</code>).</p>
+  </section>
+
+  <!-- SPACING -->
+  <section class="sec">
+    <h2>Spacing</h2>
+    <p class="sub">The venue scale, smallest → largest, built on an 8px baseline grid. Bars are drawn at their true pixel width.</p>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.lounge</span><span class="val">4px</span></div><div class="bar" style="width:4px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.club</span><span class="val">8px</span></div><div class="bar" style="width:8px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.hall</span><span class="val">12px</span></div><div class="bar" style="width:12px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.auditorium</span><span class="val">16px</span></div><div class="bar" style="width:16px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.theatre</span><span class="val">20px</span></div><div class="bar" style="width:20px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.amphitheatre</span><span class="val">24px</span></div><div class="bar" style="width:24px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.arena</span><span class="val">32px</span></div><div class="bar" style="width:32px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.stadium</span><span class="val">48px</span></div><div class="bar" style="width:48px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.dome</span><span class="val">64px</span></div><div class="bar" style="width:64px"></div></div>
+    <div class="sp"><div class="lbl"><span class="tok">spacing.field</span><span class="val">88px</span></div><div class="bar" style="width:88px"></div></div>
+    <p class="note">All values sit on an <strong>8px baseline grid</strong> for consistent vertical rhythm. Don't compress spacing below <code>lounge</code> (4px) or use values outside the scale.</p>
+  </section>
+
+  <!-- RADIUS -->
+  <section class="sec">
+    <h2>Radius <span class="dep" style="vertical-align:middle">draft</span></h2>
+    <p class="sub">Corner radius scale. Reference by name (<code>sm</code>, <code>md</code>, <code>lg</code>, <code>pill</code>, <code>none</code>), not raw px.</p>
+    <div class="radii">
+      <div class="rad"><div class="box" style="border-radius:0"></div><div class="name"><span class="tok">none</span> <span class="val">0px</span></div></div>
+      <div class="rad"><div class="box" style="border-radius:4px"></div><div class="name"><span class="tok">sm</span> <span class="val">4px</span></div></div>
+      <div class="rad"><div class="box" style="border-radius:8px"></div><div class="name"><span class="tok">md</span> <span class="val">8px</span></div></div>
+      <div class="rad"><div class="box" style="border-radius:16px"></div><div class="name"><span class="tok">lg</span> <span class="val">16px</span></div></div>
+      <div class="rad"><div class="box" style="border-radius:9999px"></div><div class="name"><span class="tok">pill</span> <span class="val">9999px</span></div></div>
+    </div>
+    <p class="note">Proposed under <strong>GDS-523</strong> (Figma branch in review). Only <code>sm</code> (4px) is <strong>confirmed</strong> — it matches the shipped Button and Badge radius. <code>none</code>, <code>md</code>, <code>lg</code> and <code>pill</code> are pending final confirmation; don't treat them as final until GDS-523 closes.</p>
+  </section>
+
+  <!-- ELEVATION -->
+  <section class="sec">
+    <h2>Elevation</h2>
+    <p class="sub">Five levels (0–4), all cast from Cosmos (<code>#121212</code>) at varying opacity and blur. Each card renders its exact box-shadow.</p>
+    <div class="elevs">
+      <div class="elev"><div class="card l0"><span class="val">canvas</span></div><div class="name"><span class="tok">level-0</span> <span class="val">Canvas</span></div></div>
+      <div class="elev"><div class="card l1"></div><div class="name"><span class="tok">level-1</span> <span class="val">Content</span></div></div>
+      <div class="elev"><div class="card l2"></div><div class="name"><span class="tok">level-2</span> <span class="val">Sticky</span></div></div>
+      <div class="elev"><div class="card l3"></div><div class="name"><span class="tok">level-3</span> <span class="val">Floating</span></div></div>
+      <div class="elev"><div class="card l4"></div><div class="name"><span class="tok">level-4</span> <span class="val">Overlay</span></div></div>
+    </div>
+    <table>
+      <thead><tr><th>Token</th><th>X</th><th>Y</th><th>Blur</th><th>Colour · opacity</th></tr></thead>
+      <tbody>
+        <tr><td class="m">level-0</td><td class="m">—</td><td class="m">—</td><td class="m">—</td><td class="m">canvas (no shadow)</td></tr>
+        <tr><td class="m">level-1</td><td class="m">0</td><td class="m">1px</td><td class="m">4px</td><td class="m">#121212 · 15%</td></tr>
+        <tr><td class="m">level-2</td><td class="m">0</td><td class="m">2px</td><td class="m">8px</td><td class="m">#121212 · 15%</td></tr>
+        <tr><td class="m">level-3</td><td class="m">0</td><td class="m">3px</td><td class="m">12px</td><td class="m">#121212 · 18%</td></tr>
+        <tr><td class="m">level-4</td><td class="m">0</td><td class="m">8px</td><td class="m">20px</td><td class="m">#121212 · 35%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- GRID -->
+  <section class="sec">
+    <h2>Grid</h2>
+    <p class="sub">Four responsive column presets. Status: ready for use in Figma; not yet built in code.</p>
+    <table>
+      <thead><tr><th>Preset</th><th>Range</th><th>Columns</th><th>Gutter</th><th>Margin</th></tr></thead>
+      <tbody>
+        <tr><td>Small</td><td class="m">320–512px</td><td class="m">4 (flexed)</td><td class="m">16px</td><td class="m">16px</td></tr>
+        <tr><td>Medium</td><td class="m">512–1024px</td><td class="m">8 (flexed)</td><td class="m">16px</td><td class="m">32px</td></tr>
+        <tr><td>Large</td><td class="m">1024–1680px</td><td class="m">12 (flexed)</td><td class="m">32px</td><td class="m">64px</td></tr>
+        <tr><td>XLarge</td><td class="m">1680px+</td><td class="m">12 (flexed)</td><td class="m">32px</td><td class="m">96px</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Breakpoints (code-side): <code>small 512</code> · <code>medium 1024</code> · <code>large 1680</code>. Beyond XLarge, the container maxes at 1920px and margins become <code>auto</code> to centralise content.</p>
+  </section>
+
+  <footer>
+    Source of truth: the <strong>GDS foundation docs</strong> served by the <code>gds-docs</code> MCP — <code>GDSM/foundations/{color,typography,spacing,radius,elevation,grid}.md</code>, captured 2026-07-06.
+    Colour swatches on white (<code>Spotlight</code>, <code>Lunar</code>) carry a hairline border for visibility. Dark-mode colours are shown as swatches only; the page itself renders in light mode. Radius is a <code>draft</code> foundation (GDS-523); Grid is Figma-ready but not yet built in code.
+  </footer>
+</div>
+</body>
+</html>
